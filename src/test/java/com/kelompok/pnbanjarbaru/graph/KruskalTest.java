@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,6 +33,9 @@ class KruskalTest {
         graph.addEdge("PNBJB-003", "PNBJB-004", 4);
     }
 
+    /**
+     * Membuat vertex untuk kebutuhan pengujian.
+     */
     private Vertex buatVertex(String caseId) {
 
         Putusan putusan = new Putusan(
@@ -57,6 +61,10 @@ class KruskalTest {
         return new Vertex(putusan);
     }
 
+    // =====================================================
+    // PENGUJIAN MST
+    // =====================================================
+
     @Test
     void testKruskalTotalBobot() {
 
@@ -71,7 +79,7 @@ class KruskalTest {
 
         Kruskal.Result hasil = kruskal.cariMST(graph);
 
-        // Graph terhubung dengan 4 vertex harus memiliki 3 edge.
+        // Graph terhubung dengan 4 vertex memiliki 3 edge MST.
         assertEquals(3, hasil.getJumlahEdgeTerpilih());
     }
 
@@ -82,6 +90,7 @@ class KruskalTest {
 
         assertTrue(hasil.isSpanningTree());
         assertFalse(hasil.isSpanningForest());
+
         assertEquals(1, hasil.getJumlahKomponen());
     }
 
@@ -90,9 +99,96 @@ class KruskalTest {
 
         Kruskal.Result hasil = kruskal.cariMST(graph);
 
-        // Graph memiliki 5 edge, 3 dipilih, 2 ditolak.
+        // 5 edge awal, 3 dipilih, 2 ditolak.
         assertEquals(2, hasil.getRejectedEdges().size());
     }
+
+    @Test
+    void testEdgeTerpilihTidakMembentukSiklus() {
+
+        Kruskal.Result hasil = kruskal.cariMST(graph);
+
+        DisjointSet ds = new DisjointSet(graph.jumlahVertex());
+
+        for (Edge edge : hasil.getSelectedEdges()) {
+
+            int a = indeksVertex(
+                    graph,
+                    edge.getSumber().getId()
+            );
+
+            int b = indeksVertex(
+                    graph,
+                    edge.getTujuan().getId()
+            );
+
+            assertNotEquals(-1, a);
+            assertNotEquals(-1, b);
+
+            // Union harus selalu berhasil untuk edge terpilih.
+            assertTrue(ds.union(a, b));
+        }
+
+        assertEquals(
+                graph.jumlahVertex() - hasil.getJumlahKomponen(),
+                hasil.getJumlahEdgeTerpilih()
+        );
+
+        assertTrue(ds.validateInvariant());
+    }
+
+    @Test
+    void testEdgeDitolakMembentukSiklus() {
+
+        Kruskal.Result hasil = kruskal.cariMST(graph);
+
+        DisjointSet ds = new DisjointSet(graph.jumlahVertex());
+
+        // Masukkan seluruh edge terpilih.
+        for (Edge edge : hasil.getSelectedEdges()) {
+
+            int a = indeksVertex(
+                    graph,
+                    edge.getSumber().getId()
+            );
+
+            int b = indeksVertex(
+                    graph,
+                    edge.getTujuan().getId()
+            );
+
+            assertNotEquals(-1, a);
+            assertNotEquals(-1, b);
+
+            assertTrue(ds.union(a, b));
+        }
+
+        // Edge yang ditolak harus menghubungkan
+        // dua vertex yang sudah satu komponen.
+        for (Edge edge : hasil.getRejectedEdges()) {
+
+            int a = indeksVertex(
+                    graph,
+                    edge.getSumber().getId()
+            );
+
+            int b = indeksVertex(
+                    graph,
+                    edge.getTujuan().getId()
+            );
+
+            assertNotEquals(-1, a);
+            assertNotEquals(-1, b);
+
+            assertTrue(ds.connected(a, b));
+        }
+
+        assertTrue(ds.validateInvariant());
+    }
+
+    // =====================================================
+    // GRAPH KOSONG DAN TIDAK TERHUBUNG
+    // =====================================================
 
     @Test
     void testGraphKosong() {
@@ -104,6 +200,25 @@ class KruskalTest {
         assertEquals(0, hasil.getJumlahEdgeTerpilih());
         assertEquals(0, hasil.getTotalWeight(), 0.000001);
         assertEquals(0, hasil.getJumlahKomponen());
+
+        assertTrue(hasil.getSelectedEdges().isEmpty());
+        assertTrue(hasil.getRejectedEdges().isEmpty());
+    }
+
+    @Test
+    void testGraphSatuVertex() {
+
+        Graph satuVertex = new Graph(50);
+
+        satuVertex.addVertex(buatVertex("PNBJB-001"));
+
+        Kruskal.Result hasil = kruskal.cariMST(satuVertex);
+
+        assertTrue(hasil.isSpanningTree());
+
+        assertEquals(0, hasil.getJumlahEdgeTerpilih());
+        assertEquals(1, hasil.getJumlahKomponen());
+        assertEquals(0, hasil.getTotalWeight(), 0.000001);
     }
 
     @Test
@@ -133,22 +248,55 @@ class KruskalTest {
         assertTrue(hasil.isSpanningForest());
         assertEquals(2, hasil.getJumlahKomponen());
         assertEquals(2, hasil.getJumlahEdgeTerpilih());
+
         assertEquals(12.0, hasil.getTotalWeight(), 0.000001);
     }
 
     @Test
-    void testGraphSatuVertex() {
+    void testGraphDenganVertexTerisolasi() {
 
-        Graph satuVertex = new Graph(50);
+        Graph tidakTerhubung = new Graph(50);
 
-        satuVertex.addVertex(buatVertex("PNBJB-001"));
+        tidakTerhubung.addVertex(buatVertex("PNBJB-001"));
+        tidakTerhubung.addVertex(buatVertex("PNBJB-002"));
+        tidakTerhubung.addVertex(buatVertex("PNBJB-003"));
+        tidakTerhubung.addVertex(buatVertex("PNBJB-004"));
+        tidakTerhubung.addVertex(buatVertex("PNBJB-005"));
 
-        Kruskal.Result hasil = kruskal.cariMST(satuVertex);
+        tidakTerhubung.addEdge(
+                "PNBJB-001",
+                "PNBJB-002",
+                5
+        );
 
-        assertTrue(hasil.isSpanningTree());
-        assertEquals(0, hasil.getJumlahEdgeTerpilih());
-        assertEquals(1, hasil.getJumlahKomponen());
+        tidakTerhubung.addEdge(
+                "PNBJB-003",
+                "PNBJB-004",
+                7
+        );
+
+        // PNBJB-005 merupakan vertex terisolasi.
+
+        Kruskal.Result hasil = kruskal.cariMST(tidakTerhubung);
+
+        assertTrue(hasil.isSpanningForest());
+
+        assertEquals(3, hasil.getJumlahKomponen());
+        assertEquals(2, hasil.getJumlahEdgeTerpilih());
+
+        // V - k = 5 - 3 = 2.
+        assertEquals(
+                tidakTerhubung.jumlahVertex()
+                        - hasil.getJumlahKomponen(),
+                hasil.getJumlahEdgeTerpilih()
+        );
+
+        assertEquals(12.0, hasil.getTotalWeight(), 0.000001);
     }
+
+    // =====================================================
+    // PENGUJIAN VALIDASI INPUT
+    // =====================================================
 
     @Test
     void testGraphNull() {
@@ -159,52 +307,157 @@ class KruskalTest {
         );
     }
 
+    // =====================================================
+    // PENGUJIAN KONSISTENSI GRAPH
+    // =====================================================
+
     @Test
     void testGraphTidakBerubahSetelahKruskal() {
 
         int jumlahVertexAwal = graph.jumlahVertex();
         int jumlahEdgeAwal = graph.jumlahEdge();
 
+        List<Vertex> verticesAwal = graph.getVertices();
+        List<Edge> edgesAwal = graph.getEdges();
+
         kruskal.cariMST(graph);
 
         assertEquals(jumlahVertexAwal, graph.jumlahVertex());
         assertEquals(jumlahEdgeAwal, graph.jumlahEdge());
+
+        assertEquals(verticesAwal, graph.getVertices());
+
+        List<Edge> edgesSesudah = graph.getEdges();
+
+        assertEquals(edgesAwal.size(), edgesSesudah.size());
+
+        for (int i = 0; i < edgesAwal.size(); i++) {
+
+            Edge sebelum = edgesAwal.get(i);
+            Edge sesudah = edgesSesudah.get(i);
+
+            assertEquals(
+                    sebelum.getSumber().getId(),
+                    sesudah.getSumber().getId()
+            );
+
+            assertEquals(
+                    sebelum.getTujuan().getId(),
+                    sesudah.getTujuan().getId()
+            );
+
+            assertEquals(
+                    sebelum.getBobot(),
+                    sesudah.getBobot(),
+                    0.000001
+            );
+        }
+
         assertTrue(graph.validateInvariant());
     }
 
     @Test
-    void testEdgeTerpilihTidakMembentukSiklus() {
+    void testHasilMSTTidakMemilikiEdgeDuplikat() {
 
         Kruskal.Result hasil = kruskal.cariMST(graph);
 
-        DisjointSet ds = new DisjointSet(graph.jumlahVertex());
+        List<Edge> selected = hasil.getSelectedEdges();
 
-        for (Edge edge : hasil.getSelectedEdges()) {
+        for (int i = 0; i < selected.size(); i++) {
 
-            int a = indeksVertex(
-                    graph,
-                    edge.getSumber().getId()
-            );
+            for (int j = i + 1; j < selected.size(); j++) {
 
-            int b = indeksVertex(
-                    graph,
-                    edge.getTujuan().getId()
-            );
+                Edge a = selected.get(i);
+                Edge b = selected.get(j);
 
-            assertTrue(ds.union(a, b));
+                boolean sama =
+                        a.getSumber().getId().equalsIgnoreCase(
+                                b.getSumber().getId()
+                        )
+                                && a.getTujuan().getId().equalsIgnoreCase(
+                                b.getTujuan().getId()
+                        );
+
+                boolean terbalik =
+                        a.getSumber().getId().equalsIgnoreCase(
+                                b.getTujuan().getId()
+                        )
+                                && a.getTujuan().getId().equalsIgnoreCase(
+                                b.getSumber().getId()
+                        );
+
+                assertFalse(sama || terbalik);
+            }
         }
-
-        assertEquals(
-                graph.jumlahVertex() - hasil.getJumlahKomponen(),
-                hasil.getJumlahEdgeTerpilih()
-        );
     }
 
+    // =====================================================
+    // PENGUJIAN TIE-BREAKING
+    // =====================================================
+
+    @Test
+    void testBobotSamaMenghasilkanUrutanDeterministik() {
+
+        Graph graphSama = new Graph(50);
+
+        graphSama.addVertex(buatVertex("PNBJB-001"));
+        graphSama.addVertex(buatVertex("PNBJB-002"));
+        graphSama.addVertex(buatVertex("PNBJB-003"));
+
+        // Urutan penambahan sengaja tidak alfabetis.
+        graphSama.addEdge(
+                "PNBJB-002",
+                "PNBJB-003",
+                5
+        );
+
+        graphSama.addEdge(
+                "PNBJB-001",
+                "PNBJB-003",
+                5
+        );
+
+        graphSama.addEdge(
+                "PNBJB-001",
+                "PNBJB-002",
+                5
+        );
+
+        Kruskal.Result hasil = kruskal.cariMST(graphSama);
+
+        List<Edge> selected = hasil.getSelectedEdges();
+
+        assertEquals(2, selected.size());
+
+        // Pasangan alfabetis pertama harus dipilih dahulu.
+        assertEquals(
+                "PNBJB-001",
+                selected.get(0).getSumber().getId()
+        );
+
+        assertEquals(
+                "PNBJB-002",
+                selected.get(0).getTujuan().getId()
+        );
+
+        // Dua edge terpilih masing-masing berbobot 5.
+        assertEquals(10.0, hasil.getTotalWeight(), 0.000001);
+    }
+
+    // =====================================================
+    // HELPER
+    // =====================================================
+
+    /**
+     * Mencari indeks vertex berdasarkan caseId.
+     */
     private int indeksVertex(Graph graph, String id) {
 
-        for (int i = 0; i < graph.getVertices().size(); i++) {
+        List<Vertex> vertices = graph.getVertices();
 
-            if (graph.getVertices().get(i).getId().equalsIgnoreCase(id)) {
+        for (int i = 0; i < vertices.size(); i++) {
+
+            if (vertices.get(i).getId().equalsIgnoreCase(id)) {
                 return i;
             }
         }

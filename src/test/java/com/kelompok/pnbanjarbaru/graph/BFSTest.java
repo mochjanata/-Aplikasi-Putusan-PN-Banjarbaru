@@ -2,11 +2,14 @@
 package com.kelompok.pnbanjarbaru.graph;
 
 import com.kelompok.pnbanjarbaru.model.Putusan;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,14 +24,12 @@ class BFSTest {
         graph = new Graph(50);
         bfs = new BFS();
 
-        // Membuat vertex.
         graph.addVertex(buatVertex("PNBJB-001"));
         graph.addVertex(buatVertex("PNBJB-002"));
         graph.addVertex(buatVertex("PNBJB-003"));
         graph.addVertex(buatVertex("PNBJB-004"));
         graph.addVertex(buatVertex("PNBJB-005"));
 
-        // Membuat hubungan antarvertex.
         graph.addEdge("PNBJB-001", "PNBJB-002", 5);
         graph.addEdge("PNBJB-001", "PNBJB-003", 8);
         graph.addEdge("PNBJB-002", "PNBJB-004", 3);
@@ -60,6 +61,10 @@ class BFSTest {
         return new Vertex(putusan);
     }
 
+    // ==========================================
+    // TEST URUTAN BFS
+    // ==========================================
+
     @Test
     void testBFSUrutanTraversal() {
 
@@ -77,6 +82,10 @@ class BFSTest {
         assertEquals("PNBJB-005", hasil.get(4).getId());
     }
 
+    // ==========================================
+    // TEST VERTEX TIDAK DITEMUKAN
+    // ==========================================
+
     @Test
     void testBFSVertexTidakDitemukan() {
 
@@ -87,6 +96,32 @@ class BFSTest {
 
         assertTrue(hasil.isEmpty());
     }
+
+    @Test
+    void testBFSStartIdNull() {
+
+        List<Vertex> hasil = bfs.traversal(
+                graph,
+                null
+        );
+
+        assertTrue(hasil.isEmpty());
+    }
+
+    @Test
+    void testBFSStartIdKosong() {
+
+        List<Vertex> hasil = bfs.traversal(
+                graph,
+                ""
+        );
+
+        assertTrue(hasil.isEmpty());
+    }
+
+    // ==========================================
+    // TEST GRAPH KOSONG
+    // ==========================================
 
     @Test
     void testBFSGrafKosong() {
@@ -102,10 +137,29 @@ class BFSTest {
     }
 
     @Test
+    void testBFSGraphNull() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> bfs.traversal(
+                        null,
+                        "PNBJB-001"
+                )
+        );
+    }
+
+    // ==========================================
+    // TEST SIKLUS DAN DUPLIKASI
+    // ==========================================
+
+    @Test
     void testBFSTidakMengunjungiVertexDuaKali() {
 
-        // Tambahkan hubungan yang membentuk siklus.
-        graph.addEdge("PNBJB-004", "PNBJB-005", 7);
+        graph.addEdge(
+                "PNBJB-004",
+                "PNBJB-005",
+                7
+        );
 
         List<Vertex> hasil = bfs.traversal(
                 graph,
@@ -113,12 +167,26 @@ class BFSTest {
         );
 
         assertEquals(5, hasil.size());
+
+        Set<String> idUnik = new HashSet<>();
+
+        for (Vertex vertex : hasil) {
+            idUnik.add(vertex.getId());
+        }
+
+        assertEquals(5, idUnik.size());
     }
+
+    // ==========================================
+    // TEST VERTEX TERISOLASI
+    // ==========================================
 
     @Test
     void testBFSVertexTerisolasi() {
 
-        graph.addVertex(buatVertex("PNBJB-006"));
+        graph.addVertex(
+                buatVertex("PNBJB-006")
+        );
 
         List<Vertex> hasil = bfs.traversal(
                 graph,
@@ -126,15 +194,89 @@ class BFSTest {
         );
 
         assertEquals(1, hasil.size());
-        assertEquals("PNBJB-006", hasil.get(0).getId());
+
+        assertEquals(
+                "PNBJB-006",
+                hasil.get(0).getId()
+        );
+    }
+
+    // ==========================================
+    // TEST GRAPH TERPISAH
+    // ==========================================
+
+    @Test
+    void testBFSHanyaMengunjungiKomponenAwal() {
+
+        graph.addVertex(buatVertex("PNBJB-006"));
+        graph.addVertex(buatVertex("PNBJB-007"));
+
+        graph.addEdge(
+                "PNBJB-006",
+                "PNBJB-007",
+                5
+        );
+
+        List<Vertex> hasil = bfs.traversal(
+                graph,
+                "PNBJB-001"
+        );
+
+        assertEquals(5, hasil.size());
+
+        for (Vertex vertex : hasil) {
+
+            assertNotEquals(
+                    "PNBJB-006",
+                    vertex.getId()
+            );
+
+            assertNotEquals(
+                    "PNBJB-007",
+                    vertex.getId()
+            );
+        }
+    }
+
+    // ==========================================
+    // TEST KONSISTENSI GRAPH
+    // ==========================================
+
+    @Test
+    void testBFSTidakMengubahGraph() {
+
+        int jumlahVertexAwal = graph.jumlahVertex();
+        int jumlahEdgeAwal = graph.jumlahEdge();
+
+        bfs.traversal(
+                graph,
+                "PNBJB-001"
+        );
+
+        assertEquals(
+                jumlahVertexAwal,
+                graph.jumlahVertex()
+        );
+
+        assertEquals(
+                jumlahEdgeAwal,
+                graph.jumlahEdge()
+        );
+
+        assertTrue(graph.validateInvariant());
     }
 
     @Test
-    void testBFSGraphNull() {
+    void testSemuaVertexTerjangkauDariVertexAwal() {
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> bfs.traversal(null, "PNBJB-001")
+        List<Vertex> hasil = bfs.traversal(
+                graph,
+                "PNBJB-001"
+        );
+
+        assertEquals(
+                graph.jumlahVertex(),
+                hasil.size()
         );
     }
 }

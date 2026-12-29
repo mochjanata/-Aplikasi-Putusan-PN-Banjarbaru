@@ -1,31 +1,50 @@
-# AI Usage Documentation
+# AI USAGE DOCUMENTATION
 
-## 1. AI Tools Used
+## 1. Informasi Proyek
 
-Kelompok menggunakan **ChatGPT (OpenAI)** sebagai alat bantu selama proses pengembangan proyek Aplikasi Putusan PN Banjarbaru.
+**Nama Proyek:** Aplikasi Putusan PN Banjarbaru
 
-AI digunakan untuk mendukung proses pembelajaran konsep struktur data dan algoritma, memberikan referensi implementasi program, membantu menganalisis kesalahan kode, menyusun skenario pengujian, serta membantu penyusunan dokumentasi proyek.
+**Mata Kuliah:** Struktur Data
 
-Penggunaan AI dilakukan sebagai pendukung proses pengembangan, bukan sebagai pengganti pemahaman dan tanggung jawab anggota kelompok.
+**Semester:** Ganjil 2026/2027
 
-## 2. Purpose of AI Usage
+**Repository GitHub:**
 
-AI digunakan untuk membantu beberapa kegiatan berikut:
+https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru
+
+Dokumen ini menjelaskan penggunaan Artificial Intelligence (AI) sebagai alat bantu selama proses pengembangan proyek Aplikasi Putusan PN Banjarbaru, mulai dari pengembangan UTS hingga UAS.
+
+Penggunaan AI dilakukan secara transparan untuk mendukung pembelajaran, pemrograman, debugging, pengujian, analisis algoritma, dan penyusunan dokumentasi.
+
+## 2. AI Tools Used
+
+Kelompok menggunakan:
+
+| No. | AI Tool | Pengembang | Tujuan Penggunaan |
+|---|---|---|---|
+| 1 | ChatGPT | OpenAI | Konsultasi konsep, referensi implementasi Java, debugging, analisis algoritma, dan dokumentasi |
+
+AI digunakan sebagai alat bantu. Setiap hasil yang diperoleh perlu diperiksa dan disesuaikan dengan implementasi aktual proyek.
+
+## 3. Purpose of AI Usage
+
+AI digunakan untuk mendukung kegiatan berikut:
 
 - Memahami konsep struktur data dan algoritma.
 - Mendapatkan referensi implementasi program menggunakan Java.
-- Menganalisis dan memperbaiki kesalahan kode.
-- Membantu menyusun skenario pengujian.
+- Menganalisis kesalahan sintaks dan kompilasi.
+- Membantu memahami permasalahan integrasi struktur data.
+- Menyusun ide dan skenario pengujian.
 - Memahami kompleksitas waktu dan ruang algoritma.
-- Membantu menganalisis hasil pengujian.
+- Membantu menganalisis hasil pengujian dan eksperimen performa.
 - Menyusun dan memperbaiki dokumentasi teknis.
-- Membantu memahami penggunaan Git dan GitHub dalam pengelolaan proyek.
+- Membantu memahami penggunaan Git dan GitHub.
 
-## 3. Scope of AI Usage
+## 4. Scope of AI Usage
 
-### 3.1 Programming Assistance
+### 4.1 Programming Assistance
 
-AI digunakan sebagai referensi dalam proses pengembangan program, meliputi:
+AI digunakan sebagai referensi selama pengembangan program.
 
 **Pengembangan UTS:**
 
@@ -51,11 +70,11 @@ AI digunakan sebagai referensi dalam proses pengembangan program, meliputi:
 - Disjoint Set.
 - Algoritma Kruskal untuk Minimum Spanning Tree (MST) dan Minimum Spanning Forest (MSF).
 
-AI juga membantu memberikan referensi mengenai analisis kompleksitas waktu dan ruang dari algoritma yang digunakan.
+AI juga digunakan untuk membantu memahami kompleksitas waktu dan ruang dari algoritma yang digunakan.
 
-### 3.2 Debugging and Problem Solving
+### 4.2 Debugging and Problem Solving
 
-AI digunakan untuk membantu menganalisis permasalahan teknis selama pengembangan aplikasi, seperti:
+AI membantu menganalisis permasalahan teknis selama pengembangan, antara lain:
 
 - Kesalahan sintaks dan kompilasi Java.
 - Masalah pembacaan file CSV.
@@ -64,13 +83,13 @@ AI digunakan untuk membantu menganalisis permasalahan teknis selama pengembangan
 - Pemeriksaan hubungan vertex dan edge.
 - Pengujian traversal BFS dan DFS.
 - Pemeriksaan hasil algoritma Kruskal.
-- Analisis permasalahan dalam eksperimen performa.
+- Analisis permasalahan eksperimen performa.
 
-Saran perbaikan dari AI diperiksa dan disesuaikan dengan implementasi proyek. Program kemudian dijalankan melalui IntelliJ IDEA untuk memastikan perbaikan berjalan sesuai kebutuhan.
+Saran perbaikan dari AI diperiksa dan disesuaikan dengan kebutuhan aplikasi sebelum diterapkan.
 
-### 3.3 Testing Assistance
+### 4.3 Testing Assistance
 
-AI membantu memberikan ide dan referensi penyusunan skenario pengujian untuk memastikan implementasi program berjalan sesuai kebutuhan.
+AI membantu memberikan referensi penyusunan skenario pengujian untuk memastikan implementasi berjalan sesuai kebutuhan.
 
 Pengujian mencakup:
 
@@ -80,14 +99,14 @@ Pengujian mencakup:
 - Pengujian Disjoint Set.
 - Pengujian Kruskal.
 - Pengujian integrasi Graph dengan dataset.
-- Pengujian perubahan struktur Graph melalui operasi penambahan dan penghapusan data atau hubungan.
+- Pengujian perubahan data melalui operasi tambah dan hapus.
 - Eksperimen performa menggunakan 10, 25, dan 50 data putusan.
 
-Pengujian dilakukan menggunakan JUnit melalui lingkungan pengembangan IntelliJ IDEA.
+Pengujian dilakukan menggunakan JUnit melalui IntelliJ IDEA.
 
-### 3.4 Documentation Assistance
+### 4.4 Documentation Assistance
 
-AI digunakan sebagai alat bantu dalam penyusunan dan perbaikan dokumentasi proyek, meliputi:
+AI membantu menyusun dan memperbaiki dokumentasi proyek, meliputi:
 
 - `README.md`
 - `CONTRIBUTIONS.md`
@@ -100,29 +119,98 @@ AI digunakan sebagai alat bantu dalam penyusunan dan perbaikan dokumentasi proye
 - Penjelasan kompleksitas algoritma.
 - Panduan penggunaan Git dan GitHub.
 
-Dokumentasi akhir disesuaikan dengan struktur dan implementasi aktual pada repository proyek.
+## 5. Detailed AI Usage Records
 
-## 4. Summary of AI-Assisted Activities
+Bagian ini mencatat aktivitas penggunaan AI secara lebih terperinci sesuai ketentuan Panduan UAS.
+
+Setiap aktivitas dicatat berdasarkan tanggal penggunaan, anggota yang menggunakan AI, tujuan, ringkasan prompt, hasil yang diadopsi, perubahan yang dilakukan, dan cara verifikasi.
+
+### 5.1 Programming Assistance
+
+| Komponen | Keterangan |
+|---|---|
+| Tanggal | [Isi tanggal penggunaan sebenarnya] |
+| Anggota | [Isi anggota yang menggunakan AI] |
+| Alat | ChatGPT (OpenAI) |
+| Tujuan | Mendapatkan referensi implementasi dan memahami struktur data Java |
+| Ringkasan prompt | Meminta penjelasan dan referensi implementasi struktur data seperti Binary Tree, BST, AVL Tree, dan Graph. |
+| Bagian yang diadopsi | Penjelasan algoritma, pseudocode, dan referensi implementasi yang relevan. |
+| Perubahan oleh anggota | Menyesuaikan implementasi dengan class, package, interface, dan kebutuhan proyek. |
+| Verifikasi | Menjalankan program dan unit test menggunakan JUnit di IntelliJ IDEA. |
+
+### 5.2 Debugging and Problem Solving
+
+| Komponen | Keterangan |
+|---|---|
+| Tanggal | [Isi tanggal penggunaan sebenarnya] |
+| Anggota | [Isi anggota yang menggunakan AI] |
+| Alat | ChatGPT (OpenAI) |
+| Tujuan | Menganalisis kesalahan program dan memperbaiki implementasi. |
+| Ringkasan prompt | Meminta analisis terhadap pesan error, kesalahan logika, masalah CSV, serta integrasi struktur data. |
+| Bagian yang diadopsi | Penjelasan penyebab kesalahan dan alternatif perbaikan kode. |
+| Perubahan oleh anggota | Memeriksa, menyesuaikan, dan menerapkan perbaikan berdasarkan kondisi kode proyek. |
+| Verifikasi | Melakukan kompilasi, menjalankan aplikasi, dan memeriksa hasil pengujian. |
+
+### 5.3 Testing Assistance
+
+| Komponen | Keterangan |
+|---|---|
+| Tanggal | [Isi tanggal penggunaan sebenarnya] |
+| Anggota | [Isi anggota yang menggunakan AI] |
+| Alat | ChatGPT (OpenAI) |
+| Tujuan | Membantu menyusun skenario pengujian struktur data dan algoritma. |
+| Ringkasan prompt | Meminta ide test untuk operasi insert, delete, search, traversal, invariant, BFS, DFS, Disjoint Set, dan Kruskal. |
+| Bagian yang diadopsi | Ide skenario pengujian, kasus khusus, dan pemeriksaan hasil algoritma. |
+| Perubahan oleh anggota | Menyesuaikan skenario dengan method dan struktur data yang benar-benar tersedia. |
+| Verifikasi | Menjalankan unit test dan integration test menggunakan JUnit. |
+
+### 5.4 Graph and Algorithm Analysis
+
+| Komponen | Keterangan |
+|---|---|
+| Tanggal | [Isi tanggal penggunaan sebenarnya] |
+| Anggota | [Isi anggota yang menggunakan AI] |
+| Alat | ChatGPT (OpenAI) |
+| Tujuan | Memahami dan menganalisis algoritma Graph, BFS, DFS, Disjoint Set, dan Kruskal. |
+| Ringkasan prompt | Meminta penjelasan langkah algoritma, pseudocode, kompleksitas, serta validasi hasil Minimum Spanning Forest. |
+| Bagian yang diadopsi | Penjelasan konsep, referensi pseudocode, dan metode analisis kompleksitas. |
+| Perubahan oleh anggota | Menyesuaikan penjelasan dengan implementasi aktual, termasuk aturan pembentukan edge dan bobot Graph. |
+| Verifikasi | Membandingkan hasil program dengan trace manual, hasil pengujian, invariant Graph, dan rumus V - k. |
+
+### 5.5 Documentation Assistance
+
+| Komponen | Keterangan |
+|---|---|
+| Tanggal | [Isi tanggal penggunaan sebenarnya] |
+| Anggota | [Isi anggota yang menggunakan AI] |
+| Alat | ChatGPT (OpenAI) |
+| Tujuan | Membantu menyusun dan memperbaiki dokumentasi repository. |
+| Ringkasan prompt | Meminta pemeriksaan struktur, kelengkapan, konsistensi, dan perbaikan dokumentasi proyek. |
+| Bagian yang diadopsi | Saran struktur dokumen, penjelasan teknis, dan penyusunan ulang kalimat. |
+| Perubahan oleh anggota | Menyesuaikan isi dokumen dengan struktur folder, implementasi, hasil pengujian, dan riwayat repository. |
+| Verifikasi | Memeriksa file dokumentasi di IntelliJ IDEA dan membandingkannya dengan implementasi proyek. |
+
+## 6. Summary of AI-Assisted Activities
 
 | No. | Aktivitas | Bentuk Bantuan AI | Verifikasi |
 |---|---|---|---|
-| 1 | Pengembangan struktur data | Referensi implementasi Java | Unit testing |
-| 2 | Pengembangan Tree | Referensi Binary Tree, BST, dan AVL | JUnit |
+| 1 | Struktur data linear | Referensi implementasi Linked List dan Stack | Pemeriksaan kode dan pengujian |
+| 2 | Struktur data Tree | Referensi Binary Tree, BST, dan AVL | JUnit |
 | 3 | Pengembangan Graph | Referensi Graph dan Adjacency List | GraphTest |
-| 4 | Implementasi BFS dan DFS | Penjelasan algoritma dan referensi implementasi | BFSTest dan DFSTest |
-| 5 | Implementasi Kruskal | Referensi Disjoint Set dan MST/MSF | KruskalTest |
+| 4 | BFS dan DFS | Penjelasan algoritma dan pseudocode | BFSTest dan DFSTest |
+| 5 | Kruskal | Referensi Disjoint Set dan MST/MSF | KruskalTest |
 | 6 | Integrasi dataset | Bantuan analisis integrasi data | GraphIntegrationTest |
-| 7 | Pengujian perubahan Graph | Bantuan penyusunan skenario pengujian | GraphMutationIntegrationTest |
-| 8 | Eksperimen performa | Referensi metode pengukuran dan analisis kompleksitas | GraphPerformanceExperiment |
-| 9 | Dokumentasi proyek | Penyusunan dan perbaikan dokumentasi | Pemeriksaan repository |
+| 7 | Pengujian perubahan Graph | Referensi penyusunan skenario pengujian | GraphMutationIntegrationTest |
+| 8 | Eksperimen performa | Referensi analisis kompleksitas dan pengukuran | GraphPerformanceExperiment |
+| 9 | Dokumentasi | Penyusunan dan perbaikan dokumen | Pemeriksaan repository |
 
-## 5. AI Output Verification
+## 7. AI Output Verification
 
 Hasil yang diberikan AI tidak langsung digunakan tanpa pemeriksaan dan penyesuaian.
 
-Anggota kelompok melakukan beberapa langkah verifikasi berikut:
+Anggota kelompok melakukan langkah verifikasi berikut:
 
-1. Memeriksa kode yang diperoleh dari AI sebelum diterapkan ke dalam proyek.
+1. Memeriksa kode yang diperoleh dari AI sebelum diterapkan.
 2. Menyesuaikan kode dengan struktur package, class, dan kebutuhan aplikasi.
 3. Menjalankan program melalui IntelliJ IDEA.
 4. Melakukan unit testing dan integration testing menggunakan JUnit.
@@ -130,15 +218,14 @@ Anggota kelompok melakukan beberapa langkah verifikasi berikut:
 6. Memastikan struktur data memenuhi invariant yang telah ditentukan.
 7. Memeriksa hasil pembentukan Graph menggunakan dataset proyek.
 8. Membandingkan jumlah edge Minimum Spanning Forest dengan rumus `V - k`.
-9. Memeriksa hasil eksperimen performa berdasarkan pengukuran yang dilakukan.
+9. Memeriksa hasil eksperimen performa berdasarkan pengukuran aktual.
+10. Memeriksa kesesuaian dokumentasi dengan kode dan hasil pengujian.
 
 Dataset putusan diperiksa berdasarkan dokumen dan sumber aslinya. AI tidak dijadikan sumber utama untuk menentukan kebenaran informasi putusan pengadilan.
 
-Hasil akhir implementasi dan dokumentasi disesuaikan dengan kondisi aktual proyek.
+## 8. Limitations of AI Usage
 
-## 6. Limitations of AI Usage
-
-AI digunakan sebagai alat bantu pembelajaran dan pengembangan, sehingga memiliki beberapa keterbatasan.
+AI digunakan sebagai alat bantu pembelajaran dan pengembangan, sehingga memiliki keterbatasan.
 
 AI tidak menggantikan:
 
@@ -152,11 +239,11 @@ AI tidak menggantikan:
 
 Setiap saran, kode, dan informasi yang diberikan AI harus diperiksa serta disesuaikan dengan kebutuhan proyek sebelum digunakan.
 
-## 7. Responsibility Statement
+## 9. Responsibility Statement
 
 Seluruh anggota kelompok bertanggung jawab terhadap pengembangan dan hasil akhir proyek Aplikasi Putusan PN Banjarbaru.
 
-Penggunaan AI dilakukan secara transparan sebagai bentuk dukungan dalam proses pembelajaran, pemrograman, debugging, pengujian, dan penyusunan dokumentasi.
+Penggunaan AI dilakukan secara transparan sebagai bentuk dukungan dalam proses pembelajaran, pemrograman, debugging, pengujian, analisis algoritma, dan penyusunan dokumentasi.
 
 Keputusan akhir mengenai implementasi program, validasi dataset, pengujian, serta dokumentasi tetap menjadi tanggung jawab anggota kelompok.
 

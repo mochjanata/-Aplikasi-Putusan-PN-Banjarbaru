@@ -3,6 +3,14 @@ package com.kelompok.pnbanjarbaru.tree;
 
 import com.kelompok.pnbanjarbaru.model.Putusan;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+
 public class AVLTree {
 
     private TreeNode root;
@@ -19,8 +27,10 @@ public class AVLTree {
 
     public boolean insert(Putusan data) {
 
-        if (data == null || data.getCaseId() == null
+        if (data == null
+                || data.getCaseId() == null
                 || data.getCaseId().trim().isEmpty()) {
+
             throw new IllegalArgumentException(
                     "Data atau Case ID tidak valid."
             );
@@ -37,16 +47,16 @@ public class AVLTree {
     }
 
     private TreeNode insertRecursive(
-            TreeNode node, Putusan data) {
+            TreeNode node,
+            Putusan data) {
 
         if (node == null) {
             return new TreeNode(data);
         }
 
-        int hasil = data.getCaseId()
-                .compareToIgnoreCase(
-                        node.getData().getCaseId()
-                );
+        int hasil = data.getCaseId().compareToIgnoreCase(
+                node.getData().getCaseId()
+        );
 
         if (hasil < 0) {
             node.setLeft(
@@ -71,7 +81,7 @@ public class AVLTree {
 
     public Putusan search(String caseId) {
 
-        if (caseId == null) {
+        if (caseId == null || caseId.trim().isEmpty()) {
             return null;
         }
 
@@ -101,7 +111,10 @@ public class AVLTree {
 
     public boolean delete(String caseId) {
 
-        if (caseId == null || search(caseId) == null) {
+        if (caseId == null
+                || caseId.trim().isEmpty()
+                || search(caseId) == null) {
+
             return false;
         }
 
@@ -112,7 +125,8 @@ public class AVLTree {
     }
 
     private TreeNode deleteRecursive(
-            TreeNode node, String caseId) {
+            TreeNode node,
+            String caseId) {
 
         if (node == null) {
             return null;
@@ -136,19 +150,23 @@ public class AVLTree {
 
         } else {
 
+            // Node tidak memiliki anak
             if (node.getLeft() == null
                     && node.getRight() == null) {
                 return null;
             }
 
+            // Node hanya memiliki anak kanan
             if (node.getLeft() == null) {
                 return node.getRight();
             }
 
+            // Node hanya memiliki anak kiri
             if (node.getRight() == null) {
                 return node.getLeft();
             }
 
+            // Node memiliki dua anak
             TreeNode successor = minimum(node.getRight());
 
             node.setData(successor.getData());
@@ -185,6 +203,10 @@ public class AVLTree {
 
     private void updateHeight(TreeNode node) {
 
+        if (node == null) {
+            return;
+        }
+
         node.setHeight(
                 1 + Math.max(
                         height(node.getLeft()),
@@ -213,34 +235,44 @@ public class AVLTree {
 
     private TreeNode balance(TreeNode node) {
 
+        if (node == null) {
+            return null;
+        }
+
         int faktor = getBalanceFactor(node);
 
-        // Kasus LL
+        // LL: Left-Left
         if (faktor > 1
                 && getBalanceFactor(node.getLeft()) >= 0) {
+
             return rotateRight(node);
         }
 
-        // Kasus LR
+        // LR: Left-Right
         if (faktor > 1
                 && getBalanceFactor(node.getLeft()) < 0) {
 
-            node.setLeft(rotateLeft(node.getLeft()));
+            node.setLeft(
+                    rotateLeft(node.getLeft())
+            );
 
             return rotateRight(node);
         }
 
-        // Kasus RR
+        // RR: Right-Right
         if (faktor < -1
                 && getBalanceFactor(node.getRight()) <= 0) {
+
             return rotateLeft(node);
         }
 
-        // Kasus RL
+        // RL: Right-Left
         if (faktor < -1
                 && getBalanceFactor(node.getRight()) > 0) {
 
-            node.setRight(rotateRight(node.getRight()));
+            node.setRight(
+                    rotateRight(node.getRight())
+            );
 
             return rotateLeft(node);
         }
@@ -248,7 +280,10 @@ public class AVLTree {
         return node;
     }
 
-    // Rotasi kanan
+    // ==========================================
+    // ROTASI KANAN
+    // ==========================================
+
     private TreeNode rotateRight(TreeNode y) {
 
         TreeNode x = y.getLeft();
@@ -263,7 +298,10 @@ public class AVLTree {
         return x;
     }
 
-    // Rotasi kiri
+    // ==========================================
+    // ROTASI KIRI
+    // ==========================================
+
     private TreeNode rotateLeft(TreeNode x) {
 
         TreeNode y = x.getRight();
@@ -279,10 +317,17 @@ public class AVLTree {
     }
 
     // ==========================================
-    // TRAVERSAL
+    // PREORDER
+    // Root - Left - Right
     // ==========================================
 
     public void preorder() {
+
+        if (root == null) {
+            System.out.println("AVL Tree masih kosong.");
+            return;
+        }
+
         preorderRecursive(root);
     }
 
@@ -297,7 +342,41 @@ public class AVLTree {
         preorderRecursive(node.getRight());
     }
 
+    public List<String> getPreorderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        kumpulkanPreorder(root, hasil);
+
+        return hasil;
+    }
+
+    private void kumpulkanPreorder(
+            TreeNode node,
+            List<String> hasil) {
+
+        if (node == null) {
+            return;
+        }
+
+        hasil.add(node.getData().getCaseId());
+
+        kumpulkanPreorder(node.getLeft(), hasil);
+        kumpulkanPreorder(node.getRight(), hasil);
+    }
+
+    // ==========================================
+    // INORDER
+    // Left - Root - Right
+    // ==========================================
+
     public void inorder() {
+
+        if (root == null) {
+            System.out.println("AVL Tree masih kosong.");
+            return;
+        }
+
         inorderRecursive(root);
     }
 
@@ -312,7 +391,42 @@ public class AVLTree {
         inorderRecursive(node.getRight());
     }
 
+    public List<String> getInorderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        kumpulkanInorder(root, hasil);
+
+        return hasil;
+    }
+
+    private void kumpulkanInorder(
+            TreeNode node,
+            List<String> hasil) {
+
+        if (node == null) {
+            return;
+        }
+
+        kumpulkanInorder(node.getLeft(), hasil);
+
+        hasil.add(node.getData().getCaseId());
+
+        kumpulkanInorder(node.getRight(), hasil);
+    }
+
+    // ==========================================
+    // POSTORDER
+    // Left - Right - Root
+    // ==========================================
+
     public void postorder() {
+
+        if (root == null) {
+            System.out.println("AVL Tree masih kosong.");
+            return;
+        }
+
         postorderRecursive(root);
     }
 
@@ -327,6 +441,33 @@ public class AVLTree {
         tampilkan(node);
     }
 
+    public List<String> getPostorderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        kumpulkanPostorder(root, hasil);
+
+        return hasil;
+    }
+
+    private void kumpulkanPostorder(
+            TreeNode node,
+            List<String> hasil) {
+
+        if (node == null) {
+            return;
+        }
+
+        kumpulkanPostorder(node.getLeft(), hasil);
+        kumpulkanPostorder(node.getRight(), hasil);
+
+        hasil.add(node.getData().getCaseId());
+    }
+
+    // ==========================================
+    // LEVEL ORDER
+    // ==========================================
+
     public void levelOrder() {
 
         if (root == null) {
@@ -334,31 +475,58 @@ public class AVLTree {
             return;
         }
 
-        TreeNode[] queue = new TreeNode[size];
+        Queue<TreeNode> queue = new ArrayDeque<>();
 
-        int depan = 0;
-        int belakang = 0;
+        queue.add(root);
 
-        queue[belakang++] = root;
+        while (!queue.isEmpty()) {
 
-        while (depan < belakang) {
-
-            TreeNode current = queue[depan++];
+            TreeNode current = queue.poll();
 
             tampilkan(current);
 
             if (current.getLeft() != null) {
-                queue[belakang++] = current.getLeft();
+                queue.add(current.getLeft());
             }
 
             if (current.getRight() != null) {
-                queue[belakang++] = current.getRight();
+                queue.add(current.getRight());
             }
         }
     }
 
+    public List<String> getLevelOrderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        if (root == null) {
+            return hasil;
+        }
+
+        Queue<TreeNode> queue = new ArrayDeque<>();
+
+        queue.add(root);
+
+        while (!queue.isEmpty()) {
+
+            TreeNode current = queue.poll();
+
+            hasil.add(current.getData().getCaseId());
+
+            if (current.getLeft() != null) {
+                queue.add(current.getLeft());
+            }
+
+            if (current.getRight() != null) {
+                queue.add(current.getRight());
+            }
+        }
+
+        return hasil;
+    }
+
     // ==========================================
-    // SIZE DAN VALIDASI
+    // SIZE DAN STATUS
     // ==========================================
 
     public int size() {
@@ -378,69 +546,114 @@ public class AVLTree {
         size = 0;
     }
 
+    // ==========================================
+    // VALIDASI INVARIANT AVL
+    // ==========================================
+
     public boolean validateInvariant() {
 
-        if (hitungNode(root) != size) {
+        if (size < 0) {
             return false;
         }
 
-        return validasiAVL(root, null, null).valid;
-    }
-
-    private int hitungNode(TreeNode node) {
-
-        if (node == null) {
-            return 0;
+        if (root == null) {
+            return size == 0;
         }
 
-        return 1
-                + hitungNode(node.getLeft())
-                + hitungNode(node.getRight());
+        if (size == 0) {
+            return false;
+        }
+
+        Set<TreeNode> visited = Collections.newSetFromMap(
+                new IdentityHashMap<>()
+        );
+
+        ValidationResult result = validasiAVL(
+                root,
+                null,
+                null,
+                visited
+        );
+
+        return result.valid && result.count == size;
     }
 
     private ValidationResult validasiAVL(
             TreeNode node,
             String minimum,
-            String maksimum) {
+            String maksimum,
+            Set<TreeNode> visited) {
 
         if (node == null) {
-            return new ValidationResult(true, 0);
+            return new ValidationResult(true, 0, 0);
+        }
+
+        // Mendeteksi node berulang atau siklus
+        if (!visited.add(node)) {
+            return new ValidationResult(false, 0, 0);
+        }
+
+        // Memeriksa data node
+        if (node.getData() == null
+                || node.getData().getCaseId() == null
+                || node.getData().getCaseId().trim().isEmpty()) {
+
+            return new ValidationResult(false, 0, 0);
         }
 
         String key = node.getData().getCaseId();
 
+        // Memeriksa urutan BST
         if (minimum != null
                 && key.compareToIgnoreCase(minimum) <= 0) {
-            return new ValidationResult(false, 0);
+
+            return new ValidationResult(false, 0, 0);
         }
 
         if (maksimum != null
                 && key.compareToIgnoreCase(maksimum) >= 0) {
-            return new ValidationResult(false, 0);
+
+            return new ValidationResult(false, 0, 0);
         }
 
         ValidationResult kiri = validasiAVL(
-                node.getLeft(), minimum, key
+                node.getLeft(),
+                minimum,
+                key,
+                visited
         );
 
         ValidationResult kanan = validasiAVL(
-                node.getRight(), key, maksimum
+                node.getRight(),
+                key,
+                maksimum,
+                visited
         );
 
         int tinggi = 1 + Math.max(
-                kiri.height, kanan.height
+                kiri.height,
+                kanan.height
         );
 
+        int jumlahNode = 1 + kiri.count + kanan.count;
+
+        // Memeriksa keseimbangan AVL
         boolean seimbang = Math.abs(
                 kiri.height - kanan.height
         ) <= 1;
 
+        // Memeriksa tinggi yang tersimpan
         boolean tinggiSesuai = node.getHeight() == tinggi;
 
+        boolean valid = kiri.valid
+                && kanan.valid
+                && seimbang
+                && tinggiSesuai;
+
         return new ValidationResult(
-                kiri.valid && kanan.valid
-                        && seimbang && tinggiSesuai,
-                tinggi
+                valid,
+                tinggi,
+                jumlahNode
         );
     }
 
@@ -448,10 +661,16 @@ public class AVLTree {
 
         private final boolean valid;
         private final int height;
+        private final int count;
 
-        private ValidationResult(boolean valid, int height) {
+        private ValidationResult(
+                boolean valid,
+                int height,
+                int count) {
+
             this.valid = valid;
             this.height = height;
+            this.count = count;
         }
     }
 

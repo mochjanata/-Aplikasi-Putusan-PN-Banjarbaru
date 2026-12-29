@@ -3,6 +3,10 @@ package com.kelompok.pnbanjarbaru.tree;
 
 import com.kelompok.pnbanjarbaru.model.Putusan;
 
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+
 public class BinarySearchTree {
 
     private TreeNode root;
@@ -13,14 +17,16 @@ public class BinarySearchTree {
         size = 0;
     }
 
-    // ==============================
+    // =========================================
     // INSERT
-    // ==============================
+    // =========================================
 
     public boolean insert(Putusan data) {
 
-        if (data == null || data.getCaseId() == null
+        if (data == null
+                || data.getCaseId() == null
                 || data.getCaseId().trim().isEmpty()) {
+
             throw new IllegalArgumentException(
                     "Data atau Case ID tidak valid."
             );
@@ -37,16 +43,16 @@ public class BinarySearchTree {
     }
 
     private TreeNode insertRecursive(
-            TreeNode node, Putusan data) {
+            TreeNode node,
+            Putusan data) {
 
         if (node == null) {
             return new TreeNode(data);
         }
 
-        int hasil = data.getCaseId()
-                .compareToIgnoreCase(
-                        node.getData().getCaseId()
-                );
+        int hasil = data.getCaseId().compareToIgnoreCase(
+                node.getData().getCaseId()
+        );
 
         if (hasil < 0) {
             node.setLeft(
@@ -61,13 +67,13 @@ public class BinarySearchTree {
         return node;
     }
 
-    // ==============================
+    // =========================================
     // SEARCH
-    // ==============================
+    // =========================================
 
     public Putusan search(String caseId) {
 
-        if (caseId == null) {
+        if (caseId == null || caseId.trim().isEmpty()) {
             return null;
         }
 
@@ -91,9 +97,9 @@ public class BinarySearchTree {
         return null;
     }
 
-    // ==============================
+    // =========================================
     // DELETE
-    // ==============================
+    // =========================================
 
     public boolean delete(String caseId) {
 
@@ -108,7 +114,8 @@ public class BinarySearchTree {
     }
 
     private TreeNode deleteRecursive(
-            TreeNode node, String caseId) {
+            TreeNode node,
+            String caseId) {
 
         if (node == null) {
             return null;
@@ -132,24 +139,24 @@ public class BinarySearchTree {
 
         } else {
 
-            // Tidak memiliki anak
+            // Kasus 1: Tidak memiliki anak.
             if (node.getLeft() == null
                     && node.getRight() == null) {
                 return null;
             }
 
-            // Hanya memiliki anak kanan
+            // Kasus 2: Hanya memiliki anak kanan.
             if (node.getLeft() == null) {
                 return node.getRight();
             }
 
-            // Hanya memiliki anak kiri
+            // Kasus 3: Hanya memiliki anak kiri.
             if (node.getRight() == null) {
                 return node.getLeft();
             }
 
-            // Memiliki dua anak:
-            // ambil successor terkecil dari subtree kanan
+            // Kasus 4: Memiliki dua anak.
+            // Ambil successor terkecil dari subtree kanan.
             TreeNode successor = minimum(node.getRight());
 
             node.setData(successor.getData());
@@ -174,11 +181,18 @@ public class BinarySearchTree {
         return node;
     }
 
-    // ==============================
-    // TRAVERSAL
-    // ==============================
+    // =========================================
+    // PREORDER
+    // Root - Left - Right
+    // =========================================
 
     public void preorder() {
+
+        if (root == null) {
+            System.out.println("BST masih kosong.");
+            return;
+        }
+
         preorderRecursive(root);
     }
 
@@ -189,11 +203,46 @@ public class BinarySearchTree {
         }
 
         tampilkan(node);
+
         preorderRecursive(node.getLeft());
         preorderRecursive(node.getRight());
     }
 
+    public List<String> getPreorderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        kumpulkanPreorder(root, hasil);
+
+        return hasil;
+    }
+
+    private void kumpulkanPreorder(
+            TreeNode node,
+            List<String> hasil) {
+
+        if (node == null) {
+            return;
+        }
+
+        hasil.add(node.getData().getCaseId());
+
+        kumpulkanPreorder(node.getLeft(), hasil);
+        kumpulkanPreorder(node.getRight(), hasil);
+    }
+
+    // =========================================
+    // INORDER
+    // Left - Root - Right
+    // =========================================
+
     public void inorder() {
+
+        if (root == null) {
+            System.out.println("BST masih kosong.");
+            return;
+        }
+
         inorderRecursive(root);
     }
 
@@ -204,11 +253,48 @@ public class BinarySearchTree {
         }
 
         inorderRecursive(node.getLeft());
+
         tampilkan(node);
+
         inorderRecursive(node.getRight());
     }
 
+    public List<String> getInorderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        kumpulkanInorder(root, hasil);
+
+        return hasil;
+    }
+
+    private void kumpulkanInorder(
+            TreeNode node,
+            List<String> hasil) {
+
+        if (node == null) {
+            return;
+        }
+
+        kumpulkanInorder(node.getLeft(), hasil);
+
+        hasil.add(node.getData().getCaseId());
+
+        kumpulkanInorder(node.getRight(), hasil);
+    }
+
+    // =========================================
+    // POSTORDER
+    // Left - Right - Root
+    // =========================================
+
     public void postorder() {
+
+        if (root == null) {
+            System.out.println("BST masih kosong.");
+            return;
+        }
+
         postorderRecursive(root);
     }
 
@@ -220,14 +306,63 @@ public class BinarySearchTree {
 
         postorderRecursive(node.getLeft());
         postorderRecursive(node.getRight());
+
         tampilkan(node);
     }
 
+    public List<String> getPostorderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        kumpulkanPostorder(root, hasil);
+
+        return hasil;
+    }
+
+    private void kumpulkanPostorder(
+            TreeNode node,
+            List<String> hasil) {
+
+        if (node == null) {
+            return;
+        }
+
+        kumpulkanPostorder(node.getLeft(), hasil);
+        kumpulkanPostorder(node.getRight(), hasil);
+
+        hasil.add(node.getData().getCaseId());
+    }
+
+    // =========================================
+    // LEVEL ORDER
+    // =========================================
+
     public void levelOrder() {
 
-        if (root == null) {
+        List<String> hasil = getLevelOrderCaseIds();
+
+        if (hasil.isEmpty()) {
             System.out.println("BST masih kosong.");
             return;
+        }
+
+        for (String caseId : hasil) {
+            Putusan putusan = search(caseId);
+
+            System.out.println(
+                    putusan.getCaseId()
+                            + " | "
+                            + putusan.getNomorPerkara()
+            );
+        }
+    }
+
+    public List<String> getLevelOrderCaseIds() {
+
+        List<String> hasil = new ArrayList<>();
+
+        if (root == null) {
+            return hasil;
         }
 
         TreeNode[] queue = new TreeNode[size];
@@ -241,7 +376,7 @@ public class BinarySearchTree {
 
             TreeNode current = queue[depan++];
 
-            tampilkan(current);
+            hasil.add(current.getData().getCaseId());
 
             if (current.getLeft() != null) {
                 queue[belakang++] = current.getLeft();
@@ -251,11 +386,13 @@ public class BinarySearchTree {
                 queue[belakang++] = current.getRight();
             }
         }
+
+        return hasil;
     }
 
-    // ==============================
-    // SIZE DAN VALIDASI
-    // ==============================
+    // =========================================
+    // SIZE DAN STATUS
+    // =========================================
 
     public int size() {
         return size;
@@ -274,36 +411,54 @@ public class BinarySearchTree {
         size = 0;
     }
 
+    // =========================================
+    // VALIDASI INVARIANT BST
+    // =========================================
+
     public boolean validateInvariant() {
 
-        int jumlahNode = hitungNode(root);
-
-        return jumlahNode == size
-                && validasiUrutan(
-                root,
-                null,
-                null
-        );
-    }
-
-    private int hitungNode(TreeNode node) {
-
-        if (node == null) {
-            return 0;
+        if (size < 0) {
+            return false;
         }
 
-        return 1
-                + hitungNode(node.getLeft())
-                + hitungNode(node.getRight());
+        if (size == 0) {
+            return root == null;
+        }
+
+        if (root == null) {
+            return false;
+        }
+
+        IdentityHashMap<TreeNode, Boolean> visited =
+                new IdentityHashMap<>();
+
+        return validasiUrutan(
+                root,
+                null,
+                null,
+                visited
+        ) && visited.size() == size;
     }
 
     private boolean validasiUrutan(
             TreeNode node,
             String minimum,
-            String maksimum) {
+            String maksimum,
+            IdentityHashMap<TreeNode, Boolean> visited) {
 
         if (node == null) {
             return true;
+        }
+
+        // Mendeteksi node yang dikunjungi lebih dari sekali.
+        if (visited.put(node, Boolean.TRUE) != null) {
+            return false;
+        }
+
+        if (node.getData() == null
+                || node.getData().getCaseId() == null
+                || node.getData().getCaseId().trim().isEmpty()) {
+            return false;
         }
 
         String key = node.getData().getCaseId();
@@ -321,13 +476,19 @@ public class BinarySearchTree {
         return validasiUrutan(
                 node.getLeft(),
                 minimum,
-                key
+                key,
+                visited
         ) && validasiUrutan(
                 node.getRight(),
                 key,
-                maksimum
+                maksimum,
+                visited
         );
     }
+
+    // =========================================
+    // TAMPILKAN DATA
+    // =========================================
 
     private void tampilkan(TreeNode node) {
 

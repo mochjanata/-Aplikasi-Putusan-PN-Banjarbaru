@@ -1,11 +1,13 @@
+
 package com.kelompok.pnbanjarbaru.structure;
 
 import java.util.Objects;
 
 public class SinglyLinkedList<T> implements StrukturData<T> {
 
-    // 1. Node untuk menyimpan data dan referensi node berikutnya
+    // 1. Node untuk menyimpan data dan referensi node berikutnya.
     private static class Node<T> {
+
         T data;
         Node<T> next;
 
@@ -15,18 +17,24 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         }
     }
 
-    // 2. Atribut utama linked list
+    // 2. Atribut utama linked list.
     private Node<T> head;
     private Node<T> tail;
     private int size;
 
-    // 3. Menambahkan data di akhir
+    // 3. Menambahkan data di akhir.
     @Override
     public void add(T value) {
         addLast(value);
     }
 
     public void addLast(T value) {
+
+        Objects.requireNonNull(
+                value,
+                "Data tidak boleh null!"
+        );
+
         Node<T> newNode = new Node<>(value);
 
         if (isEmpty()) {
@@ -40,8 +48,14 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         size++;
     }
 
-    // 4. Menambahkan data di awal
+    // 4. Menambahkan data di awal.
     public void addFirst(T value) {
+
+        Objects.requireNonNull(
+                value,
+                "Data tidak boleh null!"
+        );
+
         Node<T> newNode = new Node<>(value);
 
         if (isEmpty()) {
@@ -55,8 +69,14 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         size++;
     }
 
-    // 5. Menyisipkan data pada posisi tertentu
+    // 5. Menyisipkan data pada posisi tertentu.
     public void insert(int position, T value) {
+
+        Objects.requireNonNull(
+                value,
+                "Data tidak boleh null!"
+        );
+
         if (position < 0 || position > size) {
             throw new IndexOutOfBoundsException(
                     "Posisi penyisipan tidak valid: " + position
@@ -82,26 +102,32 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
 
         newNode.next = current.next;
         current.next = newNode;
+
         size++;
     }
 
-    // 6. Mengambil data berdasarkan posisi
+    // 6. Mengambil data berdasarkan posisi.
     @Override
     public T get(int position) {
+
         checkPosition(position);
+
         return getNode(position).data;
     }
 
-    // 7. Menghapus data berdasarkan posisi
+    // 7. Menghapus data berdasarkan posisi.
     @Override
     public T remove(int position) {
+
         checkPosition(position);
 
         Node<T> removed;
 
         if (position == 0) {
+
             removed = head;
             head = head.next;
+
             size--;
 
             if (size == 0) {
@@ -109,6 +135,7 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
             }
 
             removed.next = null;
+
             return removed.data;
         }
 
@@ -122,17 +149,20 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         }
 
         size--;
+
         removed.next = null;
 
         return removed.data;
     }
 
-    // 8. Mencari posisi data
+    // 8. Mencari posisi data.
     public int search(T value) {
+
         Node<T> current = head;
         int position = 0;
 
         while (current != null) {
+
             if (Objects.equals(current.data, value)) {
                 return position;
             }
@@ -144,34 +174,46 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         return -1;
     }
 
-    // 9. Memeriksa keberadaan data
+    // 9. Memeriksa keberadaan data.
     @Override
     public boolean contains(T value) {
         return search(value) != -1;
     }
 
-    // 10. Menghitung jumlah data
+    // 10. Menghitung jumlah data.
     @Override
     public int size() {
         return size;
     }
 
-    // 11. Memeriksa apakah linked list kosong
+    // 11. Memeriksa apakah linked list kosong.
     @Override
     public boolean isEmpty() {
         return size == 0;
     }
 
-    // 12. Menghapus seluruh data
+    // 12. Menghapus seluruh data.
     @Override
     public void clear() {
+
+        Node<T> current = head;
+
+        while (current != null) {
+
+            Node<T> next = current.next;
+
+            current.next = null;
+            current = next;
+        }
+
         head = null;
         tail = null;
         size = 0;
     }
 
-    // 13. Mengambil node berdasarkan posisi
+    // 13. Mengambil node berdasarkan posisi.
     private Node<T> getNode(int position) {
+
         Node<T> current = head;
 
         for (int i = 0; i < position; i++) {
@@ -181,8 +223,9 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         return current;
     }
 
-    // 14. Memeriksa validitas posisi
+    // 14. Memeriksa validitas posisi.
     private void checkPosition(int position) {
+
         if (position < 0 || position >= size) {
             throw new IndexOutOfBoundsException(
                     "Posisi tidak valid: " + position
@@ -190,7 +233,7 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         }
     }
 
-    // 15. Memeriksa konsistensi linked list
+    // 15. Memeriksa konsistensi linked list.
     public boolean validateInvariant() {
 
         if (size < 0) {
@@ -210,14 +253,18 @@ public class SinglyLinkedList<T> implements StrukturData<T> {
         }
 
         int count = 0;
+
         Node<T> current = head;
         Node<T> last = null;
 
         while (current != null) {
+
             count++;
+
             last = current;
             current = current.next;
 
+            // Mendeteksi kemungkinan siklus.
             if (count > size) {
                 return false;
             }

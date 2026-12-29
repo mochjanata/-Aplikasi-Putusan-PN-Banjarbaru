@@ -3,51 +3,85 @@ package com.kelompok.pnbanjarbaru.model;
 
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Objects;
 
+/**
+ * Model utama untuk menyimpan data putusan pengadilan.
+ *
+ * Mendukung:
+ * 1. Perkara satu terdakwa.
+ * 2. Perkara multi-terdakwa.
+ * 3. Informasi tuntutan dan vonis.
+ * 4. Informasi barang bukti dan denda.
+ * 5. Sumber halaman dan status verifikasi.
+ */
 public class Putusan {
 
-    // 1. Identitas perkara
+    // ==========================================
+    // IDENTITAS PERKARA
+    // ==========================================
+
     private String caseId;
     private String nomorPerkara;
     private String pengadilan;
     private LocalDate tanggalPutusan;
 
-    // 2. Identitas terdakwa
+    // ==========================================
+    // IDENTITAS TERDAKWA
+    // ==========================================
+
     private String terdakwaKode;
 
-    // 3. Informasi narkotika
+    // ==========================================
+    // INFORMASI NARKOTIKA
+    // ==========================================
+
     private String jenisNarkotika;
     private double beratBarangBuktiGram;
 
-    // 4. Informasi pasal
+    // ==========================================
+    // INFORMASI PASAL
+    // ==========================================
+
     private String pasalDakwaan;
     private String pasalTerbukti;
 
-    // 5. Tuntutan dan vonis
-    // Dapat menyimpan lebih dari satu terdakwa
+    // ==========================================
+    // TUNTUTAN DAN VONIS
+    // ==========================================
+
+    // Mendukung lebih dari satu terdakwa.
     private int[] tuntutanBulanPerTerdakwa;
     private int[] vonisBulanPerTerdakwa;
 
-    // Nilai tunggal untuk kompatibilitas perkara satu terdakwa.
+    // Kompatibilitas untuk perkara satu terdakwa.
     // Bernilai null jika terdapat lebih dari satu nilai.
     private Integer tuntutanBulan;
     private Integer vonisBulan;
 
-    // 6. Informasi denda dan barang bukti
+    // ==========================================
+    // DENDA DAN BARANG BUKTI
+    // ==========================================
+
     private long dendaRupiah;
     private String barangBukti;
 
-    // 7. Keadaan perkara
+    // ==========================================
+    // KEADAAN PERKARA
+    // ==========================================
+
     private String keadaanMemberatkan;
     private String keadaanMeringankan;
 
-    // 8. Sumber dan verifikasi
+    // ==========================================
+    // SUMBER DAN VERIFIKASI
+    // ==========================================
+
     private String sourcePages;
     private String statusVerifikasi;
 
-
     // ==========================================
-    // CONSTRUCTOR 1: PERKARA SATU TERDAKWA
+    // CONSTRUCTOR 1: SATU TERDAKWA
     // ==========================================
 
     public Putusan(
@@ -90,9 +124,8 @@ public class Putusan {
         );
     }
 
-
     // ==========================================
-    // CONSTRUCTOR 2: PERKARA MULTI-TERDAKWA
+    // CONSTRUCTOR 2: MULTI-TERDAKWA
     // ==========================================
 
     public Putusan(
@@ -114,30 +147,68 @@ public class Putusan {
             String sourcePages,
             String statusVerifikasi) {
 
-        this.caseId = caseId;
+        setCaseId(caseId);
+
         this.nomorPerkara = nomorPerkara;
         this.pengadilan = pengadilan;
         this.tanggalPutusan = tanggalPutusan;
+
         this.terdakwaKode = terdakwaKode;
+
         this.jenisNarkotika = jenisNarkotika;
-        this.beratBarangBuktiGram = beratBarangBuktiGram;
+
+        setBeratBarangBuktiGram(beratBarangBuktiGram);
+
         this.pasalDakwaan = pasalDakwaan;
         this.pasalTerbukti = pasalTerbukti;
 
-        setTuntutanBulanPerTerdakwa(tuntutanBulanPerTerdakwa);
-        setVonisBulanPerTerdakwa(vonisBulanPerTerdakwa);
+        setTuntutanBulanPerTerdakwa(
+                tuntutanBulanPerTerdakwa
+        );
 
-        this.dendaRupiah = dendaRupiah;
+        setVonisBulanPerTerdakwa(
+                vonisBulanPerTerdakwa
+        );
+
+        setDendaRupiah(dendaRupiah);
+
         this.barangBukti = barangBukti;
+
         this.keadaanMemberatkan = keadaanMemberatkan;
         this.keadaanMeringankan = keadaanMeringankan;
+
         this.sourcePages = sourcePages;
         this.statusVerifikasi = statusVerifikasi;
     }
 
+    // ==========================================
+    // VALIDASI INTERNAL
+    // ==========================================
+
+    private void validasiNilaiBulan(
+            int[] nilai,
+            String namaAtribut) {
+
+        if (nilai == null) {
+            return;
+        }
+
+        for (int i = 0; i < nilai.length; i++) {
+
+            if (nilai[i] < 0) {
+
+                throw new IllegalArgumentException(
+                        namaAtribut
+                                + " pada indeks "
+                                + i
+                                + " tidak boleh negatif."
+                );
+            }
+        }
+    }
 
     // ==========================================
-    // GETTER DAN SETTER IDENTITAS PERKARA
+    // IDENTITAS PERKARA
     // ==========================================
 
     public String getCaseId() {
@@ -145,7 +216,15 @@ public class Putusan {
     }
 
     public void setCaseId(String caseId) {
-        this.caseId = caseId;
+
+        if (caseId == null || caseId.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "Case ID tidak boleh kosong."
+            );
+        }
+
+        this.caseId = caseId.trim();
     }
 
     public String getNomorPerkara() {
@@ -172,9 +251,8 @@ public class Putusan {
         this.tanggalPutusan = tanggalPutusan;
     }
 
-
     // ==========================================
-    // GETTER DAN SETTER TERDAKWA
+    // IDENTITAS TERDAKWA
     // ==========================================
 
     public String getTerdakwaKode() {
@@ -185,9 +263,8 @@ public class Putusan {
         this.terdakwaKode = terdakwaKode;
     }
 
-
     // ==========================================
-    // GETTER DAN SETTER INFORMASI NARKOTIKA
+    // INFORMASI NARKOTIKA
     // ==========================================
 
     public String getJenisNarkotika() {
@@ -205,12 +282,20 @@ public class Putusan {
     public void setBeratBarangBuktiGram(
             double beratBarangBuktiGram) {
 
+        if (!Double.isFinite(beratBarangBuktiGram)
+                || beratBarangBuktiGram < 0) {
+
+            throw new IllegalArgumentException(
+                    "Berat barang bukti harus berupa angka "
+                            + "positif atau nol yang valid."
+            );
+        }
+
         this.beratBarangBuktiGram = beratBarangBuktiGram;
     }
 
-
     // ==========================================
-    // GETTER DAN SETTER PASAL
+    // INFORMASI PASAL
     // ==========================================
 
     public String getPasalDakwaan() {
@@ -229,12 +314,12 @@ public class Putusan {
         this.pasalTerbukti = pasalTerbukti;
     }
 
-
     // ==========================================
     // TUNTUTAN MULTI-TERDAKWA
     // ==========================================
 
     public int[] getTuntutanBulanPerTerdakwa() {
+
         return tuntutanBulanPerTerdakwa.clone();
     }
 
@@ -242,17 +327,33 @@ public class Putusan {
             int[] tuntutanBulanPerTerdakwa) {
 
         if (tuntutanBulanPerTerdakwa == null) {
+
             this.tuntutanBulanPerTerdakwa = new int[0];
+
         } else {
+
+            validasiNilaiBulan(
+                    tuntutanBulanPerTerdakwa,
+                    "Tuntutan"
+            );
+
             this.tuntutanBulanPerTerdakwa =
                     tuntutanBulanPerTerdakwa.clone();
         }
 
-        if (this.tuntutanBulanPerTerdakwa.length == 1) {
-            this.tuntutanBulan =
-                    this.tuntutanBulanPerTerdakwa[0];
+        perbaruiTuntutanTunggal();
+    }
+
+    private void perbaruiTuntutanTunggal() {
+
+        if (tuntutanBulanPerTerdakwa.length == 1) {
+
+            tuntutanBulan =
+                    tuntutanBulanPerTerdakwa[0];
+
         } else {
-            this.tuntutanBulan = null;
+
+            tuntutanBulan = null;
         }
     }
 
@@ -261,21 +362,23 @@ public class Putusan {
     }
 
     public void setTuntutanBulan(int tuntutanBulan) {
+
         setTuntutanBulanPerTerdakwa(
                 new int[]{tuntutanBulan}
         );
     }
 
     public int getJumlahNilaiTuntutan() {
+
         return tuntutanBulanPerTerdakwa.length;
     }
-
 
     // ==========================================
     // VONIS MULTI-TERDAKWA
     // ==========================================
 
     public int[] getVonisBulanPerTerdakwa() {
+
         return vonisBulanPerTerdakwa.clone();
     }
 
@@ -283,17 +386,33 @@ public class Putusan {
             int[] vonisBulanPerTerdakwa) {
 
         if (vonisBulanPerTerdakwa == null) {
+
             this.vonisBulanPerTerdakwa = new int[0];
+
         } else {
+
+            validasiNilaiBulan(
+                    vonisBulanPerTerdakwa,
+                    "Vonis"
+            );
+
             this.vonisBulanPerTerdakwa =
                     vonisBulanPerTerdakwa.clone();
         }
 
-        if (this.vonisBulanPerTerdakwa.length == 1) {
-            this.vonisBulan =
-                    this.vonisBulanPerTerdakwa[0];
+        perbaruiVonisTunggal();
+    }
+
+    private void perbaruiVonisTunggal() {
+
+        if (vonisBulanPerTerdakwa.length == 1) {
+
+            vonisBulan =
+                    vonisBulanPerTerdakwa[0];
+
         } else {
-            this.vonisBulan = null;
+
+            vonisBulan = null;
         }
     }
 
@@ -302,18 +421,19 @@ public class Putusan {
     }
 
     public void setVonisBulan(int vonisBulan) {
+
         setVonisBulanPerTerdakwa(
                 new int[]{vonisBulan}
         );
     }
 
     public int getJumlahNilaiVonis() {
+
         return vonisBulanPerTerdakwa.length;
     }
 
-
     // ==========================================
-    // GETTER DAN SETTER DENDA
+    // DENDA
     // ==========================================
 
     public long getDendaRupiah() {
@@ -321,12 +441,19 @@ public class Putusan {
     }
 
     public void setDendaRupiah(long dendaRupiah) {
+
+        if (dendaRupiah < 0) {
+
+            throw new IllegalArgumentException(
+                    "Denda tidak boleh bernilai negatif."
+            );
+        }
+
         this.dendaRupiah = dendaRupiah;
     }
 
-
     // ==========================================
-    // GETTER DAN SETTER BARANG BUKTI
+    // BARANG BUKTI
     // ==========================================
 
     public String getBarangBukti() {
@@ -337,9 +464,8 @@ public class Putusan {
         this.barangBukti = barangBukti;
     }
 
-
     // ==========================================
-    // GETTER DAN SETTER KEADAAN PERKARA
+    // KEADAAN PERKARA
     // ==========================================
 
     public String getKeadaanMemberatkan() {
@@ -362,9 +488,8 @@ public class Putusan {
         this.keadaanMeringankan = keadaanMeringankan;
     }
 
-
     // ==========================================
-    // GETTER DAN SETTER SUMBER DATA
+    // SUMBER DATA DAN VERIFIKASI
     // ==========================================
 
     public String getSourcePages() {
@@ -382,7 +507,6 @@ public class Putusan {
     public void setStatusVerifikasi(String statusVerifikasi) {
         this.statusVerifikasi = statusVerifikasi;
     }
-
 
     // ==========================================
     // TAMPILAN DATA PUTUSAN

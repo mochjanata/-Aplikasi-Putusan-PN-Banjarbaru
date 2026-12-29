@@ -4,7 +4,11 @@ package com.kelompok.pnbanjarbaru.tree;
 import com.kelompok.pnbanjarbaru.model.Putusan;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,6 +36,34 @@ class AVLTreeTest {
         );
     }
 
+    // Menangkap hasil traversal dari console.
+    private List<String> tangkapTraversal(Runnable traversal) {
+
+        PrintStream outputAsli = System.out;
+        ByteArrayOutputStream output =
+                new ByteArrayOutputStream();
+
+        try {
+            System.setOut(new PrintStream(
+                    output,
+                    true,
+                    StandardCharsets.UTF_8
+            ));
+
+            traversal.run();
+
+        } finally {
+            System.setOut(outputAsli);
+        }
+
+        return output.toString(StandardCharsets.UTF_8)
+                .lines()
+                .map(String::trim)
+                .filter(baris -> baris.contains(" | "))
+                .map(baris -> baris.split("\\s*\\|\\s*")[0])
+                .toList();
+    }
+
     // ==========================================
     // INSERT DAN SEARCH
     // ==========================================
@@ -46,6 +78,7 @@ class AVLTreeTest {
         assertTrue(avl.insert(buatPutusan("PNBJB-001")));
 
         assertEquals(3, avl.size());
+        assertFalse(avl.isEmpty());
         assertTrue(avl.validateInvariant());
     }
 
@@ -72,6 +105,7 @@ class AVLTreeTest {
         );
 
         assertEquals(0, avl.size());
+        assertTrue(avl.isEmpty());
     }
 
     @Test
@@ -96,6 +130,16 @@ class AVLTreeTest {
         avl.insert(buatPutusan("PNBJB-001"));
 
         assertNull(avl.search("PNBJB-999"));
+    }
+
+    @Test
+    void testSearchNull() {
+
+        AVLTree avl = new AVLTree();
+
+        avl.insert(buatPutusan("PNBJB-001"));
+
+        assertNull(avl.search(null));
     }
 
     // ==========================================
@@ -204,6 +248,50 @@ class AVLTreeTest {
         assertTrue(avl.validateInvariant());
     }
 
+    @Test
+    void testDeleteNull() {
+
+        AVLTree avl = new AVLTree();
+
+        avl.insert(buatPutusan("PNBJB-001"));
+
+        assertFalse(avl.delete(null));
+
+        assertEquals(1, avl.size());
+        assertTrue(avl.validateInvariant());
+    }
+
+    @Test
+    void testDeleteMaintainsAVLInvariant() {
+
+        AVLTree avl = new AVLTree();
+
+        String[] ids = {
+                "PNBJB-010",
+                "PNBJB-020",
+                "PNBJB-030",
+                "PNBJB-040",
+                "PNBJB-050",
+                "PNBJB-060",
+                "PNBJB-070"
+        };
+
+        for (String id : ids) {
+            assertTrue(avl.insert(buatPutusan(id)));
+        }
+
+        assertTrue(avl.delete("PNBJB-010"));
+        assertTrue(avl.validateInvariant());
+
+        assertTrue(avl.delete("PNBJB-030"));
+        assertTrue(avl.validateInvariant());
+
+        assertTrue(avl.delete("PNBJB-050"));
+        assertTrue(avl.validateInvariant());
+
+        assertEquals(4, avl.size());
+    }
+
     // ==========================================
     // HEIGHT DAN BALANCE FACTOR
     // ==========================================
@@ -235,6 +323,90 @@ class AVLTreeTest {
     }
 
     // ==========================================
+    // TRAVERSAL
+    // ==========================================
+
+    @Test
+    void testInorderTraversalSorted() {
+
+        AVLTree avl = new AVLTree();
+
+        avl.insert(buatPutusan("PNBJB-003"));
+        avl.insert(buatPutusan("PNBJB-001"));
+        avl.insert(buatPutusan("PNBJB-005"));
+        avl.insert(buatPutusan("PNBJB-002"));
+        avl.insert(buatPutusan("PNBJB-004"));
+
+        assertEquals(
+                List.of(
+                        "PNBJB-001",
+                        "PNBJB-002",
+                        "PNBJB-003",
+                        "PNBJB-004",
+                        "PNBJB-005"
+                ),
+                tangkapTraversal(avl::inorder)
+        );
+    }
+
+    @Test
+    void testPreorderTraversal() {
+
+        AVLTree avl = new AVLTree();
+
+        avl.insert(buatPutusan("PNBJB-003"));
+        avl.insert(buatPutusan("PNBJB-002"));
+        avl.insert(buatPutusan("PNBJB-001"));
+
+        assertEquals(
+                List.of(
+                        "PNBJB-002",
+                        "PNBJB-001",
+                        "PNBJB-003"
+                ),
+                tangkapTraversal(avl::preorder)
+        );
+    }
+
+    @Test
+    void testPostorderTraversal() {
+
+        AVLTree avl = new AVLTree();
+
+        avl.insert(buatPutusan("PNBJB-003"));
+        avl.insert(buatPutusan("PNBJB-002"));
+        avl.insert(buatPutusan("PNBJB-001"));
+
+        assertEquals(
+                List.of(
+                        "PNBJB-001",
+                        "PNBJB-003",
+                        "PNBJB-002"
+                ),
+                tangkapTraversal(avl::postorder)
+        );
+    }
+
+    @Test
+    void testLevelOrderTraversal() {
+
+        AVLTree avl = new AVLTree();
+
+        avl.insert(buatPutusan("PNBJB-003"));
+        avl.insert(buatPutusan("PNBJB-002"));
+        avl.insert(buatPutusan("PNBJB-001"));
+
+        assertEquals(
+                List.of(
+                        "PNBJB-002",
+                        "PNBJB-001",
+                        "PNBJB-003"
+                ),
+                tangkapTraversal(avl::levelOrder)
+        );
+    }
+
+    // ==========================================
     // VALIDASI DAN CLEAR
     // ==========================================
 
@@ -262,6 +434,17 @@ class AVLTreeTest {
         avl.insert(buatPutusan("PNBJB-002"));
 
         avl.clear();
+
+        assertTrue(avl.isEmpty());
+        assertEquals(0, avl.size());
+        assertEquals(0, avl.getHeight());
+        assertTrue(avl.validateInvariant());
+    }
+
+    @Test
+    void testEmptyTree() {
+
+        AVLTree avl = new AVLTree();
 
         assertTrue(avl.isEmpty());
         assertEquals(0, avl.size());

@@ -9,6 +9,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,6 +20,12 @@ public class CsvLoader {
 
     private static final int JUMLAH_KOLOM = 17;
     private static final int TARGET_DATA = 50;
+
+    private static final Pattern POLA_ANGKA_TERDAKWA =
+            Pattern.compile(
+                    "^\\s*(\\d+)\\s*(?:\\(\\s*Terdakwa\\s+[^)]*\\))?\\s*$",
+                    Pattern.CASE_INSENSITIVE
+            );
 
     // ==========================================
     // 1. MEMUAT DATA CSV
@@ -44,21 +54,43 @@ public class CsvLoader {
         int jumlahGagal = 0;
         int nomorRecord = 0;
 
+        Set<String> caseIdFile = new HashSet<>();
+
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(
                         input,
                         StandardCharsets.UTF_8))) {
 
+            // ==================================
+            // MEMBACA HEADER
+            // ==================================
+
+            String header = bacaRecord(reader);
+
+            if (header == null || header.isBlank()) {
+                throw new IOException(
+                        "Header CSV tidak ditemukan atau kosong."
+                );
+            }
+
+            String[] kolomHeader = pisahkanKolom(header);
+
+            if (kolomHeader.length != JUMLAH_KOLOM) {
+                throw new IOException(
+                        "Header CSV harus memiliki "
+                                + JUMLAH_KOLOM
+                                + " kolom, ditemukan "
+                                + kolomHeader.length
+                );
+            }
+
+            // ==================================
+            // MEMBACA RECORD DATA
+            // ==================================
+
             String record;
-            boolean header = true;
 
             while ((record = bacaRecord(reader)) != null) {
-
-                // Melewati header CSV
-                if (header) {
-                    header = false;
-                    continue;
-                }
 
                 if (record.isBlank()) {
                     continue;
@@ -66,14 +98,15 @@ public class CsvLoader {
 
                 nomorRecord++;
 
-                // Membatasi jumlah data sebanyak 50
+                // Membatasi jumlah record sebanyak 50.
                 if (nomorRecord > TARGET_DATA) {
 
                     jumlahGagal++;
 
                     System.out.println(
                             "Record ke-" + nomorRecord
-                                    + " ditolak: melebihi batas 50 data."
+                                    + " ditolak: melebihi batas "
+                                    + TARGET_DATA + " data."
                     );
 
                     continue;
@@ -81,85 +114,118 @@ public class CsvLoader {
 
                 try {
 
-                    // Memisahkan 17 kolom CSV
+                    // Memisahkan kolom.
                     String[] kolom = pisahkanKolom(record);
 
                     if (kolom.length != JUMLAH_KOLOM) {
+
                         throw new IllegalArgumentException(
-                                "Jumlah kolom harus 17, ditemukan "
+                                "Jumlah kolom harus "
+                                        + JUMLAH_KOLOM
+                                        + ", ditemukan "
                                         + kolom.length
                         );
                     }
 
-                    // Membuat objek Putusan
+                    // Membuat objek Putusan.
                     Putusan putusan = buatPutusan(kolom);
 
-                    // Memeriksa Case ID
-                    if (putusan.getCaseId() == null) {
+                    // Validasi identitas.
+                    validasiPutusan(putusan);
+
+                    String caseId = putusan.getCaseId();
+
+                    // Memeriksa duplikasi dalam file CSV.
+                    String key = caseId.toUpperCase(Locale.ROOT);
+
+                    if (!caseIdFile.add(key)) {
+
                         throw new IllegalArgumentException(
-                                "Case ID tidak boleh kosong."
+                                "Case ID duplikat dalam CSV: "
+                                        + caseId
                         );
                     }
 
-                    // Memeriksa nomor perkara
-                    if (putusan.getNomorPerkara() == null) {
+                    // Memeriksa duplikasi dalam service.
+                    if (service.cariBerdasarkanCaseId(caseId) != null) {
+
                         throw new IllegalArgumentException(
-                                "Nomor perkara tidak boleh kosong."
+                                "Case ID sudah terdaftar: "
+                                        + caseId
                         );
                     }
 
-                    // Memeriksa Case ID duplikat
-                    if (service.cariBerdasarkanCaseId(
-                            putusan.getCaseId()) != null) {
-
-                        throw new IllegalArgumentException(
-                                "Case ID duplikat: "
-                                        + putusan.getCaseId()
-                        );
-                    }
-
-                    // Memasukkan data ke Singly Linked List
+                    // Memasukkan data ke seluruh struktur.
                     service.tambahPutusan(putusan);
 
                     jumlahData++;
 
-                } catch (RuntimeException e) {
+                } catch (RuntimeException exception) {
 
                     jumlahGagal++;
 
                     System.out.println(
                             "Record ke-" + nomorRecord
                                     + " ditolak: "
-                                    + e.getMessage()
+                                    + exception.getMessage()
                     );
                 }
             }
         }
 
-        // Menampilkan hasil import
-        System.out.println("\n===== HASIL IMPORT CSV =====");
-        System.out.println("Target data       : " + TARGET_DATA);
-        System.out.println("Berhasil dimuat   : " + jumlahData);
-        System.out.println("Gagal / ditolak   : " + jumlahGagal);
+        // ==================================
+        // HASIL IMPORT
+        // ==================================
 
-        if (jumlahData == TARGET_DATA) {
+        System.out.println();
+        System.out.println("===== HASIL IMPORT CSV =====");
+
+        System.out.println(
+                "Target data       : " + TARGET_DATA
+        );
+
+        System.out.println(
+                "Record dibaca     : " + nomorRecord
+        );
+
+        System.out.println(
+                "Berhasil dimuat   : " + jumlahData
+        );
+
+        System.out.println(
+                "Gagal / ditolak   : " + jumlahGagal
+        );
+
+        System.out.println(
+                "Jumlah dalam service: "
+                        + service.jumlahPutusan()
+        );
+
+        boolean invariantValid = service.validateInvariant();
+
+        System.out.println(
+                "Invariant struktur: " + invariantValid
+        );
+
+        if (jumlahData == TARGET_DATA
+                && jumlahGagal == 0
+                && invariantValid) {
+
             System.out.println(
-                    "Import berhasil memenuhi target 50 data."
+                    "IMPORT BERHASIL: 50 data valid berhasil dimuat."
             );
+
         } else {
+
             System.out.println(
-                    "PERINGATAN: Jumlah data valid belum mencapai 50."
+                    "PERINGATAN: Import belum memenuhi target "
+                            + TARGET_DATA
+                            + " data valid."
             );
         }
 
-        System.out.println(
-                "Invariant struktur: "
-                        + service.validateInvariant()
-        );
-
         return jumlahData;
     }
-
 
     // ==========================================
     // 2. MEMBUAT OBJEK PUTUSAN
@@ -167,21 +233,159 @@ public class CsvLoader {
 
     private static Putusan buatPutusan(String[] kolom) {
 
+        if (kolom == null || kolom.length != JUMLAH_KOLOM) {
+
+            throw new IllegalArgumentException(
+                    "Data CSV harus memiliki 17 kolom."
+            );
+        }
+
+        String caseId = teks(kolom[0]);
+
+        String nomorPerkara = teks(kolom[1]);
+
+        String pengadilan = teks(kolom[2]);
+
+        LocalDate tanggalPutusan = tanggal(kolom[3]);
+
+        String terdakwaKode = teks(kolom[4]);
+
+        String jenisNarkotika = teks(kolom[5]);
+
         double berat = angkaDouble(kolom[6]);
 
-        // Mendukung satu atau beberapa terdakwa
+        String pasalDakwaan = teks(kolom[7]);
+
+        String pasalTerbukti = teks(kolom[8]);
+
         int[] tuntutan = angkaPerTerdakwa(kolom[9]);
+
         int[] vonis = angkaPerTerdakwa(kolom[10]);
 
         long denda = angkaLong(kolom[11]);
 
-        if (berat < 0 || denda < 0) {
+        String barangBukti = teks(kolom[12]);
+
+        String keadaanMemberatkan = teks(kolom[13]);
+
+        String keadaanMeringankan = teks(kolom[14]);
+
+        String sourcePages = teks(kolom[15]);
+
+        String statusVerifikasi = teks(kolom[16]);
+
+        // ==================================
+        // VALIDASI NILAI
+        // ==================================
+
+        if (caseId == null) {
             throw new IllegalArgumentException(
-                    "Berat barang bukti dan denda tidak boleh negatif."
+                    "Case ID tidak boleh kosong."
+            );
+        }
+
+        if (nomorPerkara == null) {
+            throw new IllegalArgumentException(
+                    "Nomor perkara tidak boleh kosong."
+            );
+        }
+
+        if (berat < 0) {
+            throw new IllegalArgumentException(
+                    "Berat barang bukti tidak boleh negatif."
+            );
+        }
+
+        if (denda < 0) {
+            throw new IllegalArgumentException(
+                    "Denda tidak boleh negatif."
+            );
+        }
+
+        if (tuntutan.length != vonis.length) {
+
+            throw new IllegalArgumentException(
+                    "Jumlah nilai tuntutan dan vonis tidak sama."
+            );
+        }
+
+        return new Putusan(
+                caseId,
+                nomorPerkara,
+                pengadilan,
+                tanggalPutusan,
+                terdakwaKode,
+                jenisNarkotika,
+                berat,
+                pasalDakwaan,
+                pasalTerbukti,
+                tuntutan,
+                vonis,
+                denda,
+                barangBukti,
+                keadaanMemberatkan,
+                keadaanMeringankan,
+                sourcePages,
+                statusVerifikasi
+        );
+    }
+
+    // ==========================================
+    // 3. VALIDASI PUTUSAN
+    // ==========================================
+
+    private static void validasiPutusan(Putusan putusan) {
+
+        if (putusan == null) {
+            throw new IllegalArgumentException(
+                    "Objek Putusan tidak boleh null."
+            );
+        }
+
+        if (putusan.getCaseId() == null
+                || putusan.getCaseId().trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "Case ID tidak boleh kosong."
+            );
+        }
+
+        if (putusan.getNomorPerkara() == null
+                || putusan.getNomorPerkara().trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "Nomor perkara tidak boleh kosong."
+            );
+        }
+
+        if (!Double.isFinite(putusan.getBeratBarangBuktiGram())
+                || putusan.getBeratBarangBuktiGram() < 0) {
+
+            throw new IllegalArgumentException(
+                    "Berat barang bukti tidak valid."
+            );
+        }
+
+        if (putusan.getDendaRupiah() < 0) {
+
+            throw new IllegalArgumentException(
+                    "Denda tidak boleh negatif."
+            );
+        }
+
+        int[] tuntutan = putusan.getTuntutanBulanPerTerdakwa();
+
+        int[] vonis = putusan.getVonisBulanPerTerdakwa();
+
+        if (tuntutan.length != vonis.length) {
+
+            throw new IllegalArgumentException(
+                    "Jumlah tuntutan dan vonis tidak sama."
             );
         }
 
         for (int nilai : tuntutan) {
+
             if (nilai < 0) {
                 throw new IllegalArgumentException(
                         "Nilai tuntutan tidak boleh negatif."
@@ -190,44 +394,17 @@ public class CsvLoader {
         }
 
         for (int nilai : vonis) {
+
             if (nilai < 0) {
                 throw new IllegalArgumentException(
                         "Nilai vonis tidak boleh negatif."
                 );
             }
         }
-
-        // Memeriksa jumlah nilai tuntutan dan vonis
-        if (tuntutan.length != vonis.length) {
-            throw new IllegalArgumentException(
-                    "Jumlah nilai tuntutan dan vonis tidak sama."
-            );
-        }
-
-        return new Putusan(
-                teks(kolom[0]),       // caseId
-                teks(kolom[1]),       // nomorPerkara
-                teks(kolom[2]),       // pengadilan
-                tanggal(kolom[3]),    // tanggalPutusan
-                teks(kolom[4]),       // terdakwaKode
-                teks(kolom[5]),       // jenisNarkotika
-                berat,                // beratBarangBuktiGram
-                teks(kolom[7]),       // pasalDakwaan
-                teks(kolom[8]),       // pasalTerbukti
-                tuntutan,             // tuntutanBulanPerTerdakwa
-                vonis,                // vonisBulanPerTerdakwa
-                denda,                // dendaRupiah
-                teks(kolom[12]),      // barangBukti
-                teks(kolom[13]),      // keadaanMemberatkan
-                teks(kolom[14]),      // keadaanMeringankan
-                teks(kolom[15]),      // sourcePages
-                teks(kolom[16])       // statusVerifikasi
-        );
     }
 
-
     // ==========================================
-    // 3. MEMBACA ANGKA MULTI-TERDAKWA
+    // 4. MEMBACA ANGKA MULTI-TERDAKWA
     // ==========================================
 
     private static int[] angkaPerTerdakwa(String nilai) {
@@ -248,31 +425,40 @@ public class CsvLoader {
 
         int[] angka = new int[bagian.length];
 
-        Pattern pola = Pattern.compile(
-                "^\\s*(\\d+)\\s*(?:\\(\\s*Terdakwa\\s+[^)]*\\))?\\s*$",
-                Pattern.CASE_INSENSITIVE
-        );
-
         for (int i = 0; i < bagian.length; i++) {
 
-            Matcher matcher = pola.matcher(bagian[i]);
+            Matcher matcher =
+                    POLA_ANGKA_TERDAKWA.matcher(bagian[i]);
 
             if (!matcher.matches()) {
+
                 throw new IllegalArgumentException(
                         "Format angka multi-terdakwa tidak valid: "
                                 + bagian[i]
                 );
             }
 
-            angka[i] = Integer.parseInt(matcher.group(1));
+            try {
+
+                angka[i] = Integer.parseInt(
+                        matcher.group(1)
+                );
+
+            } catch (NumberFormatException exception) {
+
+                throw new IllegalArgumentException(
+                        "Angka tuntutan atau vonis terlalu besar: "
+                                + bagian[i],
+                        exception
+                );
+            }
         }
 
         return angka;
     }
 
-
     // ==========================================
-    // 4. MEMBACA SATU RECORD CSV
+    // 5. MEMBACA SATU RECORD CSV
     // ==========================================
 
     private static String bacaRecord(BufferedReader reader)
@@ -283,6 +469,7 @@ public class CsvLoader {
         String baris;
 
         boolean dalamKutipan = false;
+
         boolean sudahMembaca = false;
 
         while ((baris = reader.readLine()) != null) {
@@ -292,6 +479,7 @@ public class CsvLoader {
             }
 
             record.append(baris);
+
             sudahMembaca = true;
 
             for (int i = 0; i < baris.length(); i++) {
@@ -304,10 +492,11 @@ public class CsvLoader {
                             && i + 1 < baris.length()
                             && baris.charAt(i + 1) == '"') {
 
-                        // Dua tanda kutip berarti satu kutip literal
+                        // Dua kutip berarti satu kutip literal.
                         i++;
 
                     } else {
+
                         dalamKutipan = !dalamKutipan;
                     }
                 }
@@ -319,6 +508,7 @@ public class CsvLoader {
         }
 
         if (dalamKutipan) {
+
             throw new IOException(
                     "Tanda kutip CSV tidak berpasangan."
             );
@@ -327,9 +517,8 @@ public class CsvLoader {
         return sudahMembaca ? record.toString() : null;
     }
 
-
     // ==========================================
-    // 5. MEMISAHKAN KOLOM CSV
+    // 6. MEMISAHKAN KOLOM CSV
     // ==========================================
 
     private static String[] pisahkanKolom(String baris) {
@@ -341,6 +530,7 @@ public class CsvLoader {
         StringBuilder nilai = new StringBuilder();
 
         boolean dalamKutipan = false;
+
         boolean kutipanDitutup = false;
 
         for (int i = 0; i < baris.length(); i++) {
@@ -355,14 +545,18 @@ public class CsvLoader {
                             && baris.charAt(i + 1) == '"') {
 
                         nilai.append('"');
+
                         i++;
 
                     } else {
+
                         dalamKutipan = false;
+
                         kutipanDitutup = true;
                     }
 
                 } else {
+
                     nilai.append(karakter);
                 }
 
@@ -371,6 +565,7 @@ public class CsvLoader {
                 if (karakter == '"') {
 
                     if (nilai.length() != 0 || kutipanDitutup) {
+
                         throw new IllegalArgumentException(
                                 "Format tanda kutip CSV tidak valid."
                         );
@@ -381,6 +576,7 @@ public class CsvLoader {
                 } else if (karakter == ',') {
 
                     if (jumlahKolom >= JUMLAH_KOLOM) {
+
                         throw new IllegalArgumentException(
                                 "Jumlah kolom melebihi 17."
                         );
@@ -389,6 +585,7 @@ public class CsvLoader {
                     hasil[jumlahKolom++] = nilai.toString();
 
                     nilai.setLength(0);
+
                     kutipanDitutup = false;
 
                 } else {
@@ -409,12 +606,14 @@ public class CsvLoader {
         }
 
         if (dalamKutipan) {
+
             throw new IllegalArgumentException(
                     "Tanda kutip CSV tidak berpasangan."
             );
         }
 
         if (jumlahKolom >= JUMLAH_KOLOM) {
+
             throw new IllegalArgumentException(
                     "Jumlah kolom melebihi 17."
             );
@@ -422,19 +621,21 @@ public class CsvLoader {
 
         hasil[jumlahKolom++] = nilai.toString();
 
-        // Menghasilkan array sesuai jumlah kolom sebenarnya
         String[] kolomAkhir = new String[jumlahKolom];
 
-        for (int i = 0; i < jumlahKolom; i++) {
-            kolomAkhir[i] = hasil[i];
-        }
+        System.arraycopy(
+                hasil,
+                0,
+                kolomAkhir,
+                0,
+                jumlahKolom
+        );
 
         return kolomAkhir;
     }
 
-
     // ==========================================
-    // 6. MENGUBAH NILAI TEKS
+    // 7. MENGUBAH NILAI TEKS
     // ==========================================
 
     private static String teks(String nilai) {
@@ -454,25 +655,35 @@ public class CsvLoader {
         return nilai;
     }
 
-
     // ==========================================
-    // 7. MENGUBAH TEKS MENJADI LOCALDATE
+    // 8. MENGUBAH TEKS MENJADI LOCALDATE
     // ==========================================
 
     private static LocalDate tanggal(String nilai) {
 
         String hasil = teks(nilai);
 
-        if (hasil == null) {
+        if (hasil == null
+                || hasil.equalsIgnoreCase("Tidak disebutkan")) {
+
             return null;
         }
 
-        return LocalDate.parse(hasil);
+        try {
+
+            return LocalDate.parse(hasil);
+
+        } catch (DateTimeParseException exception) {
+
+            throw new IllegalArgumentException(
+                    "Format tanggal tidak valid: " + hasil,
+                    exception
+            );
+        }
     }
 
-
     // ==========================================
-    // 8. MENGUBAH TEKS MENJADI DOUBLE
+    // 9. MENGUBAH TEKS MENJADI DOUBLE
     // ==========================================
 
     private static double angkaDouble(String nilai) {
@@ -485,20 +696,30 @@ public class CsvLoader {
             return 0;
         }
 
-        double angka = Double.parseDouble(hasil);
+        try {
 
-        if (!Double.isFinite(angka)) {
+            double angka = Double.parseDouble(hasil);
+
+            if (!Double.isFinite(angka)) {
+
+                throw new IllegalArgumentException(
+                        "Nilai berat barang bukti tidak valid."
+                );
+            }
+
+            return angka;
+
+        } catch (NumberFormatException exception) {
+
             throw new IllegalArgumentException(
-                    "Nilai berat barang bukti tidak valid."
+                    "Format angka berat tidak valid: " + hasil,
+                    exception
             );
         }
-
-        return angka;
     }
 
-
     // ==========================================
-    // 9. MENGUBAH TEKS MENJADI LONG
+    // 10. MENGUBAH TEKS MENJADI LONG
     // ==========================================
 
     private static long angkaLong(String nilai) {
@@ -511,6 +732,16 @@ public class CsvLoader {
             return 0;
         }
 
-        return Long.parseLong(hasil);
+        try {
+
+            return Long.parseLong(hasil);
+
+        } catch (NumberFormatException exception) {
+
+            throw new IllegalArgumentException(
+                    "Format angka denda tidak valid: " + hasil,
+                    exception
+            );
+        }
     }
 }

@@ -4,14 +4,13 @@
 
 **Nama Proyek:** Aplikasi Putusan PN Banjarbaru
 
-**Repository GitHub:**  
+**Repository GitHub:**
+
 https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru
 
 Dokumen ini mencatat kontribusi setiap anggota kelompok selama pengembangan Aplikasi Putusan PN Banjarbaru, mulai dari UTS hingga UAS.
 
-Kontribusi mencakup pengembangan aplikasi Java, implementasi struktur data, pengelolaan dataset, algoritma Graph, pengujian, dokumentasi, serta kolaborasi menggunakan Git dan GitHub.
-
----
+Kontribusi mencakup pengembangan aplikasi Java, implementasi struktur data, pengelolaan dataset, pengembangan algoritma Graph, pengujian, dokumentasi, serta kolaborasi menggunakan Git dan GitHub.
 
 ## 2. Identitas Anggota Kelompok
 
@@ -19,8 +18,6 @@ Kontribusi mencakup pengembangan aplikasi Java, implementasi struktur data, peng
 |---|---|---|---|
 | 1 | MOCH. JANATA DJAVA NUR SAPUTRA | 202510370110044 | [mochjanata](https://github.com/mochjanata) |
 | 2 | M. RASYIDUTA PRASETYA | 202510370110042 | [rasyiduta-cyber](https://github.com/rasyiduta-cyber) |
-
----
 
 ## 3. Kontribusi Anggota
 
@@ -53,7 +50,7 @@ Kontribusi mencakup pengembangan aplikasi Java, implementasi struktur data, peng
 - Mengimplementasikan Depth-First Search (DFS).
 - Mengimplementasikan Disjoint Set.
 - Mengimplementasikan algoritma Kruskal untuk Minimum Spanning Tree dan Minimum Spanning Forest.
-- Mengintegrasikan Graph dengan dataset 50 putusan asli.
+- Mengintegrasikan Graph dengan dataset 50 putusan.
 - Mengembangkan pengujian integrasi Graph.
 - Menguji perubahan data melalui operasi tambah, hapus, dan pembaruan data.
 - Melakukan eksperimen performa Graph pada 10, 25, dan 50 data.
@@ -82,7 +79,7 @@ Kontribusi mencakup pengembangan aplikasi Java, implementasi struktur data, peng
 
 **Review:**
 
-Belum terdapat aktivitas review yang terkonfirmasi dari riwayat GitHub yang diperiksa.
+Belum terdapat aktivitas review yang terkonfirmasi dari riwayat GitHub yang didokumentasikan.
 
 ### 3.2 M. RASYIDUTA PRASETYA
 
@@ -110,9 +107,7 @@ Belum terdapat aktivitas review yang terkonfirmasi dari riwayat GitHub yang dipe
 
 **Review:**
 
-Belum terdapat aktivitas review yang terkonfirmasi dari riwayat GitHub yang diperiksa.
-
----
+Belum terdapat aktivitas review yang terkonfirmasi dari riwayat GitHub yang didokumentasikan.
 
 ## 4. Riwayat Pull Request
 
@@ -126,8 +121,6 @@ Berikut Pull Request UTS yang telah dibuat dan digabungkan ke branch `main`.
 
 Pull Request UAS akan ditambahkan setelah proses pengajuan dan merge benar-benar dilakukan.
 
----
-
 ## 5. Riwayat Issue
 
 Issue digunakan untuk mencatat pekerjaan dan tanggung jawab setiap anggota kelompok.
@@ -140,9 +133,7 @@ Issue digunakan untuk mencatat pekerjaan dan tanggung jawab setiap anggota kelom
 
 **Catatan:** Issue tersebut dibuat sebagai dokumentasi retrospektif atas pekerjaan yang telah diselesaikan.
 
-Issue tambahan untuk pekerjaan UAS dapat dicatat setelah dibuat pada GitHub.
-
----
+Issue tambahan untuk pekerjaan UAS dapat dicatat setelah benar-benar dibuat pada GitHub.
 
 ## 6. Riwayat Branch
 
@@ -156,17 +147,17 @@ Branch yang digunakan selama pengembangan proyek:
 | 4 | `fitur-validasi-csv` | Pengembangan dan validasi CSV |
 | 5 | `uas` | Pengembangan lanjutan proyek untuk UAS |
 
-Perubahan dari branch pengembangan diajukan melalui Pull Request dan digabungkan ke branch utama sesuai proses kolaborasi repository.
+Perubahan dari branch pengembangan UTS diajukan melalui Pull Request dan digabungkan ke branch utama sesuai proses kolaborasi repository.
 
----
+Pengembangan UAS dilanjutkan melalui branch `uas` dan perubahan dikirimkan ke GitHub melalui proses commit dan push.
 
 ## 7. Pengujian dan Validasi
 
 Pengujian dilakukan untuk memastikan struktur data dan algoritma berjalan sesuai kebutuhan aplikasi.
 
-### Pengujian Graph
+### 7.1 Pengujian Graph
 
-Komponen yang telah diuji:
+Komponen yang telah diuji meliputi:
 
 - Graph.
 - BFS.
@@ -177,11 +168,11 @@ Komponen yang telah diuji:
 - GraphIntegration.
 - GraphMutationIntegration.
 
-Berdasarkan hasil pengujian yang telah dijalankan, seluruh test pada komponen tersebut berhasil.
+Berdasarkan hasil pengujian yang telah dijalankan, pengujian pada komponen tersebut berhasil.
 
-### Integrasi Dataset
+### 7.2 Integrasi Dataset
 
-Hasil pengujian menggunakan dataset asli:
+Hasil pengujian menggunakan dataset proyek:
 
 | Informasi | Hasil |
 |---|---:|
@@ -191,18 +182,16 @@ Hasil pengujian menggunakan dataset asli:
 | Edge terpilih Kruskal | 33 |
 | Edge ditolak | 121 |
 | Komponen terhubung | 17 |
-| Total bobot MSF | 209 |
+| Total bobot MSF | 209.0 |
 | Invariant Graph | true |
 
-### Eksperimen Performa
+### 7.3 Eksperimen Performa
 
 Pengujian performa dilakukan menggunakan 10, 25, dan 50 data putusan.
 
-Hasil lengkap pengujian tersedia di:
+Hasil lengkap pengujian tersedia pada:
 
 `docs/experiments/graph-performance.md`
-
----
 
 ## 8. Dokumentasi Proyek
 
@@ -219,8 +208,7 @@ Dokumentasi yang dikembangkan dalam repository meliputi:
 | `docs/method/graph-algorithms.md` | Dokumentasi algoritma Graph |
 | `docs/method/graph-architecture.md` | Dokumentasi arsitektur Graph |
 | `docs/experiments/graph-performance.md` | Hasil eksperimen performa |
-
----
+| `docs/trace/` | Dokumentasi simulasi algoritma |
 
 ## 9. Kolaborasi dan Pengelolaan Repository
 
@@ -233,11 +221,9 @@ Proses kolaborasi meliputi:
 3. Membuat branch sesuai pembagian pekerjaan.
 4. Melakukan perubahan dan commit pada branch masing-masing.
 5. Mengajukan Pull Request untuk menggabungkan perubahan.
-6. Melakukan review terhadap perubahan yang diajukan.
-7. Melakukan merge Pull Request ke branch utama.
+6. Melakukan pemeriksaan terhadap perubahan yang diajukan.
+7. Melakukan merge Pull Request ke branch utama apabila sudah disetujui.
 8. Menyinkronkan repository lokal dengan repository GitHub.
-
----
 
 ## 10. Pernyataan Kontribusi
 

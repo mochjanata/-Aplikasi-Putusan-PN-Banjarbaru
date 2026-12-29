@@ -8,11 +8,83 @@ import java.util.List;
  * Implementasi Breadth-First Search (BFS).
  *
  * BFS menelusuri graph berdasarkan tingkat kedekatan
- * menggunakan prinsip FIFO.
+ * menggunakan prinsip FIFO (First In First Out).
  *
  * Queue dibuat sendiri menggunakan array.
+ * Pemetaan caseId ke indeks menggunakan custom hash table.
  */
 public class BFS {
+
+    /**
+     * Node untuk custom hash table.
+     */
+    private static class HashNode {
+        private final String key;
+        private final int value;
+        private HashNode next;
+
+        public HashNode(String key, int value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
+    /**
+     * Custom hash table untuk mencari indeks vertex.
+     */
+    private static class IndexTable {
+
+        private final HashNode[] buckets;
+
+        public IndexTable(int capacity) {
+            buckets = new HashNode[Math.max(1, capacity)];
+        }
+
+        private int hash(String key) {
+            return Math.floorMod(
+                    key.toUpperCase(java.util.Locale.ROOT).hashCode(),
+                    buckets.length
+            );
+        }
+
+        public void put(String key, int value) {
+            int index = hash(key);
+
+            HashNode current = buckets[index];
+
+            while (current != null) {
+                if (current.key.equalsIgnoreCase(key)) {
+                    return;
+                }
+
+                current = current.next;
+            }
+
+            HashNode baru = new HashNode(key, value);
+            baru.next = buckets[index];
+            buckets[index] = baru;
+        }
+
+        public int get(String key) {
+            if (key == null || key.trim().isEmpty()) {
+                return -1;
+            }
+
+            int index = hash(key);
+
+            HashNode current = buckets[index];
+
+            while (current != null) {
+                if (current.key.equalsIgnoreCase(key)) {
+                    return current.value;
+                }
+
+                current = current.next;
+            }
+
+            return -1;
+        }
+    }
 
     /**
      * Melakukan BFS mulai dari caseId tertentu.
@@ -31,27 +103,38 @@ public class BFS {
 
         List<Vertex> hasil = new ArrayList<>();
 
-        // Ambil seluruh vertex sebagai snapshot.
+        // Ambil snapshot seluruh vertex.
         List<Vertex> vertices = graph.getVertices();
 
         int jumlahVertex = vertices.size();
 
-        // Graph kosong tidak dapat ditelusuri.
         if (jumlahVertex == 0) {
             return hasil;
         }
 
-        // Cari indeks vertex awal.
-        int indeksAwal = cariIndeks(vertices, startId);
+        // Buat indeks caseId menggunakan custom hash table.
+        IndexTable indexTable = new IndexTable(
+                jumlahVertex * 2
+        );
+
+        for (int i = 0; i < jumlahVertex; i++) {
+            indexTable.put(
+                    vertices.get(i).getId(),
+                    i
+            );
+        }
+
+        // Cari vertex awal.
+        int indeksAwal = indexTable.get(startId);
 
         if (indeksAwal == -1) {
             return hasil;
         }
 
-        // Array untuk menandai vertex yang sudah dikunjungi.
+        // Menandai vertex yang sudah dikunjungi.
         boolean[] visited = new boolean[jumlahVertex];
 
-        // Queue menggunakan array.
+        // Queue FIFO menggunakan array.
         int[] queue = new int[jumlahVertex];
 
         int front = 0;
@@ -61,41 +144,38 @@ public class BFS {
         queue[rear++] = indeksAwal;
         visited[indeksAwal] = true;
 
-        // Proses Queue sampai kosong.
+        // Proses Queue.
         while (front < rear) {
 
-            // Ambil vertex paling depan.
+            // Ambil elemen paling depan.
             int currentIndex = queue[front++];
 
             Vertex currentVertex = vertices.get(currentIndex);
 
-            // Masukkan ke hasil traversal.
+            // Simpan hasil traversal.
             hasil.add(currentVertex);
 
-            // Ambil seluruh tetangga.
+            // Ambil tetangga vertex.
             List<Vertex> neighbors = graph.getNeighbors(
                     currentVertex.getId()
             );
 
-            // Periksa setiap tetangga.
             for (Vertex neighbor : neighbors) {
 
-                int neighborIndex = cariIndeks(
-                        vertices,
+                int neighborIndex = indexTable.get(
                         neighbor.getId()
                 );
 
-                // Abaikan jika vertex tidak terdaftar.
+                // Abaikan vertex yang tidak terdaftar.
                 if (neighborIndex == -1) {
                     continue;
                 }
 
-                // Kunjungi hanya vertex yang belum dikunjungi.
+                // Masukkan hanya vertex yang belum dikunjungi.
                 if (!visited[neighborIndex]) {
 
                     visited[neighborIndex] = true;
 
-                    // Masukkan tetangga ke belakang Queue.
                     queue[rear++] = neighborIndex;
                 }
             }
@@ -105,35 +185,15 @@ public class BFS {
     }
 
     /**
-     * Mencari indeks vertex berdasarkan caseId.
-     */
-    private int cariIndeks(
-            List<Vertex> vertices,
-            String caseId
-    ) {
-
-        if (caseId == null || caseId.trim().isEmpty()) {
-            return -1;
-        }
-
-        for (int i = 0; i < vertices.size(); i++) {
-
-            if (vertices.get(i).getId().equalsIgnoreCase(caseId)) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    /**
      * Menampilkan hasil traversal BFS.
      */
     public void tampilkanBFS(Graph graph, String startId) {
 
         List<Vertex> hasil = traversal(graph, startId);
 
-        System.out.println("\n===== HASIL BREADTH-FIRST SEARCH =====");
+        System.out.println(
+                "\n===== HASIL BREADTH-FIRST SEARCH ====="
+        );
 
         if (hasil.isEmpty()) {
 
@@ -145,7 +205,7 @@ public class BFS {
         }
 
         System.out.println("Vertex awal : " + startId);
-        System.out.println("Urutan BFS  : ");
+        System.out.println("Urutan BFS  :");
 
         for (int i = 0; i < hasil.size(); i++) {
 
@@ -159,6 +219,9 @@ public class BFS {
         }
 
         System.out.println("-------------------------------------");
-        System.out.println("Total vertex dikunjungi : " + hasil.size());
+
+        System.out.println(
+                "Total vertex dikunjungi : " + hasil.size()
+        );
     }
 }

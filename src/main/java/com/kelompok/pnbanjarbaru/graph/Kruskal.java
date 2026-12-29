@@ -3,14 +3,16 @@ package com.kelompok.pnbanjarbaru.graph;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Implementasi algoritma Kruskal untuk mencari
  * Minimum Spanning Tree (MST) atau Minimum
  * Spanning Forest pada graph tidak terhubung.
  *
- * Pengurutan edge dilakukan menggunakan Insertion Sort.
+ * Pengurutan edge menggunakan Insertion Sort.
  * Deteksi siklus menggunakan Disjoint Set.
+ * Pemetaan vertex menggunakan custom Hash Table.
  */
 public class Kruskal {
 
@@ -30,6 +32,23 @@ public class Kruskal {
                 double totalWeight,
                 int jumlahKomponen
         ) {
+            if (selectedEdges == null || rejectedEdges == null) {
+                throw new IllegalArgumentException(
+                        "Daftar edge tidak boleh null."
+                );
+            }
+
+            if (!Double.isFinite(totalWeight) || totalWeight < 0) {
+                throw new IllegalArgumentException(
+                        "Total bobot tidak valid."
+                );
+            }
+
+            if (jumlahKomponen < 0) {
+                throw new IllegalArgumentException(
+                        "Jumlah komponen tidak boleh negatif."
+                );
+            }
 
             this.selectedEdges = new ArrayList<>(selectedEdges);
             this.rejectedEdges = new ArrayList<>(rejectedEdges);
@@ -67,6 +86,89 @@ public class Kruskal {
     }
 
     /**
+     * Node custom Hash Table.
+     */
+    private static class HashNode {
+
+        private final String key;
+        private final int value;
+        private HashNode next;
+
+        public HashNode(String key, int value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
+    /**
+     * Custom Hash Table untuk memetakan caseId
+     * menjadi indeks vertex.
+     */
+    private static class IndexTable {
+
+        private final HashNode[] buckets;
+
+        public IndexTable(int capacity) {
+            buckets = new HashNode[Math.max(1, capacity)];
+        }
+
+        private int hash(String key) {
+            return Math.floorMod(
+                    key.toUpperCase(Locale.ROOT).hashCode(),
+                    buckets.length
+            );
+        }
+
+        public void put(String key, int value) {
+
+            if (key == null || key.trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Key tidak boleh kosong."
+                );
+            }
+
+            int index = hash(key);
+            HashNode current = buckets[index];
+
+            while (current != null) {
+
+                if (current.key.equalsIgnoreCase(key)) {
+                    throw new IllegalArgumentException(
+                            "Key vertex duplikat: " + key
+                    );
+                }
+
+                current = current.next;
+            }
+
+            HashNode baru = new HashNode(key, value);
+            baru.next = buckets[index];
+            buckets[index] = baru;
+        }
+
+        public int get(String key) {
+
+            if (key == null || key.trim().isEmpty()) {
+                return -1;
+            }
+
+            int index = hash(key);
+            HashNode current = buckets[index];
+
+            while (current != null) {
+
+                if (current.key.equalsIgnoreCase(key)) {
+                    return current.value;
+                }
+
+                current = current.next;
+            }
+
+            return -1;
+        }
+    }
+
+    /**
      * Menjalankan algoritma Kruskal.
      */
     public Result cariMST(Graph graph) {
@@ -95,7 +197,6 @@ public class Kruskal {
 
         // Graph kosong.
         if (jumlahVertex == 0) {
-
             return new Result(
                     selectedEdges,
                     rejectedEdges,
@@ -104,29 +205,36 @@ public class Kruskal {
             );
         }
 
-        // Salin edge agar graph asli tidak berubah.
-        Edge[] sortedEdges = new Edge[edges.size()];
+        // Membuat pemetaan caseId ke indeks vertex.
+        IndexTable indexTable = new IndexTable(
+                jumlahVertex * 2
+        );
 
-        for (int i = 0; i < edges.size(); i++) {
-            sortedEdges[i] = edges.get(i);
+        for (int i = 0; i < jumlahVertex; i++) {
+
+            indexTable.put(
+                    vertices.get(i).getId(),
+                    i
+            );
         }
 
-        // Urutkan edge berdasarkan bobot.
+        // Salin edge agar graph asli tidak berubah.
+        Edge[] sortedEdges = edges.toArray(new Edge[0]);
+
+        // Urutkan edge berdasarkan bobot dan ID.
         insertionSort(sortedEdges);
 
-        // Buat Disjoint Set.
+        // Membuat Disjoint Set.
         DisjointSet disjointSet = new DisjointSet(jumlahVertex);
 
-        // Proses setiap edge.
+        // Memproses setiap edge.
         for (Edge edge : sortedEdges) {
 
-            int indexSumber = cariIndeks(
-                    vertices,
+            int indexSumber = indexTable.get(
                     edge.getSumber().getId()
             );
 
-            int indexTujuan = cariIndeks(
-                    vertices,
+            int indexTujuan = indexTable.get(
                     edge.getTujuan().getId()
             );
 
@@ -136,7 +244,7 @@ public class Kruskal {
                 );
             }
 
-            // Jika berhasil union, edge tidak membentuk siklus.
+            // Union berhasil berarti tidak membentuk siklus.
             if (disjointSet.union(indexSumber, indexTujuan)) {
 
                 selectedEdges.add(edge);
@@ -162,11 +270,8 @@ public class Kruskal {
      *
      * Prioritas:
      * 1. Bobot terkecil.
-     * 2. ID sumber secara alfabetis.
-     * 3. ID tujuan secara alfabetis.
-     *
-     * Aturan tambahan membuat hasil deterministik
-     * ketika beberapa edge memiliki bobot sama.
+     * 2. ID endpoint terkecil secara alfabetis.
+     * 3. ID endpoint terbesar secara alfabetis.
      */
     private void insertionSort(Edge[] edges) {
 
@@ -176,7 +281,6 @@ public class Kruskal {
             int j = i - 1;
 
             while (j >= 0 && bandingkan(edges[j], key) > 0) {
-
                 edges[j + 1] = edges[j];
                 j--;
             }
@@ -199,37 +303,51 @@ public class Kruskal {
             return hasilBobot;
         }
 
-        int hasilSumber = a.getSumber().getId()
-                .compareToIgnoreCase(
-                        b.getSumber().getId()
-                );
+        // Normalisasi endpoint edge pertama.
+        String aPertama = endpointTerkecil(a);
+        String aKedua = endpointTerbesar(a);
 
-        if (hasilSumber != 0) {
-            return hasilSumber;
+        // Normalisasi endpoint edge kedua.
+        String bPertama = endpointTerkecil(b);
+        String bKedua = endpointTerbesar(b);
+
+        int hasilPertama = aPertama.compareToIgnoreCase(bPertama);
+
+        if (hasilPertama != 0) {
+            return hasilPertama;
         }
 
-        return a.getTujuan().getId()
-                .compareToIgnoreCase(
-                        b.getTujuan().getId()
-                );
+        return aKedua.compareToIgnoreCase(bKedua);
     }
 
     /**
-     * Mencari indeks vertex berdasarkan caseId.
+     * Mengambil ID endpoint yang lebih kecil.
      */
-    private int cariIndeks(
-            List<Vertex> vertices,
-            String caseId
-    ) {
+    private String endpointTerkecil(Edge edge) {
 
-        for (int i = 0; i < vertices.size(); i++) {
+        String sumber = edge.getSumber().getId();
+        String tujuan = edge.getTujuan().getId();
 
-            if (vertices.get(i).getId().equalsIgnoreCase(caseId)) {
-                return i;
-            }
+        if (sumber.compareToIgnoreCase(tujuan) <= 0) {
+            return sumber;
         }
 
-        return -1;
+        return tujuan;
+    }
+
+    /**
+     * Mengambil ID endpoint yang lebih besar.
+     */
+    private String endpointTerbesar(Edge edge) {
+
+        String sumber = edge.getSumber().getId();
+        String tujuan = edge.getTujuan().getId();
+
+        if (sumber.compareToIgnoreCase(tujuan) >= 0) {
+            return sumber;
+        }
+
+        return tujuan;
     }
 
     /**
@@ -239,7 +357,9 @@ public class Kruskal {
 
         Result hasil = cariMST(graph);
 
-        System.out.println("\n===== HASIL ALGORITMA KRUSKAL =====");
+        System.out.println(
+                "\n===== HASIL ALGORITMA KRUSKAL ====="
+        );
 
         System.out.println("\nEDGE TERPILIH:");
 
@@ -312,7 +432,13 @@ public class Kruskal {
                         + hasil.getTotalWeight()
         );
 
-        if (hasil.isSpanningTree()) {
+        if (graph.jumlahVertex() == 0) {
+
+            System.out.println(
+                    "Hasil               : Graph kosong"
+            );
+
+        } else if (hasil.isSpanningTree()) {
 
             System.out.println(
                     "Hasil               : Minimum Spanning Tree"

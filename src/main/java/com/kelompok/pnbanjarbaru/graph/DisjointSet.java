@@ -24,6 +24,8 @@ public class DisjointSet {
     /**
      * Membuat sejumlah elemen yang awalnya
      * berada dalam kelompok masing-masing.
+     *
+     * @param jumlahElemen jumlah elemen DSU
      */
     public DisjointSet(int jumlahElemen) {
 
@@ -47,6 +49,8 @@ public class DisjointSet {
 
     /**
      * Memeriksa apakah indeks valid.
+     *
+     * @param elemen indeks elemen
      */
     private void validasiIndeks(int elemen) {
 
@@ -61,7 +65,11 @@ public class DisjointSet {
     /**
      * Mencari perwakilan kelompok.
      *
-     * Menggunakan Path Compression.
+     * Menggunakan Path Compression
+     * untuk memperpendek jalur menuju root.
+     *
+     * @param elemen indeks elemen
+     * @return indeks root kelompok
      */
     public int find(int elemen) {
 
@@ -80,15 +88,20 @@ public class DisjointSet {
      *
      * Menggunakan Union by Size.
      *
-     * @return true jika berhasil digabung.
-     *         false jika sudah satu kelompok.
+     * Kelompok yang lebih kecil digabung
+     * ke kelompok yang lebih besar.
+     *
+     * @param elemenA elemen pertama
+     * @param elemenB elemen kedua
+     * @return true jika berhasil digabung,
+     *         false jika sudah satu kelompok
      */
     public boolean union(int elemenA, int elemenB) {
 
         int rootA = find(elemenA);
         int rootB = find(elemenB);
 
-        // Sudah berada dalam kelompok yang sama.
+        // Kedua elemen sudah berada dalam kelompok sama.
         if (rootA == rootB) {
             return false;
         }
@@ -101,10 +114,13 @@ public class DisjointSet {
             rootB = sementara;
         }
 
+        // Gabungkan root kelompok kecil.
         parent[rootB] = rootA;
 
+        // Perbarui ukuran kelompok besar.
         size[rootA] += size[rootB];
 
+        // Jumlah komponen berkurang satu.
         jumlahKomponen--;
 
         return true;
@@ -113,6 +129,10 @@ public class DisjointSet {
     /**
      * Memeriksa apakah dua elemen
      * berada dalam kelompok yang sama.
+     *
+     * @param elemenA elemen pertama
+     * @param elemenB elemen kedua
+     * @return true jika satu kelompok
      */
     public boolean connected(int elemenA, int elemenB) {
 
@@ -121,20 +141,29 @@ public class DisjointSet {
 
     /**
      * Mendapatkan jumlah komponen yang tersisa.
+     *
+     * @return jumlah komponen
      */
     public int getJumlahKomponen() {
+
         return jumlahKomponen;
     }
 
     /**
-     * Mendapatkan jumlah elemen.
+     * Mendapatkan jumlah seluruh elemen.
+     *
+     * @return jumlah elemen
      */
     public int getJumlahElemen() {
+
         return parent.length;
     }
 
     /**
-     * Mendapatkan ukuran kelompok elemen.
+     * Mendapatkan ukuran kelompok suatu elemen.
+     *
+     * @param elemen indeks elemen
+     * @return ukuran kelompok
      */
     public int getSize(int elemen) {
 
@@ -145,6 +174,15 @@ public class DisjointSet {
 
     /**
      * Memeriksa konsistensi struktur Disjoint Set.
+     *
+     * Memeriksa:
+     * 1. Jumlah komponen valid.
+     * 2. Indeks parent valid.
+     * 3. Tidak terdapat siklus pada hubungan parent.
+     * 4. Ukuran setiap root sesuai jumlah anggotanya.
+     * 5. Jumlah root sesuai jumlah komponen.
+     *
+     * @return true jika struktur valid
      */
     public boolean validateInvariant() {
 
@@ -153,28 +191,101 @@ public class DisjointSet {
             return false;
         }
 
+        int[] jumlahAnggota = new int[parent.length];
+
         int jumlahRoot = 0;
 
+        // Periksa hubungan parent dan hitung anggota root.
         for (int i = 0; i < parent.length; i++) {
 
-            if (parent[i] < 0 || parent[i] >= parent.length) {
+            if (parent[i] < 0
+                    || parent[i] >= parent.length) {
                 return false;
             }
 
-            if (size[i] < 1) {
-                return false;
+            int current = i;
+            int langkah = 0;
+
+            // Cari root tanpa mengubah struktur parent.
+            while (parent[current] != current) {
+
+                current = parent[current];
+                langkah++;
+
+                // Mencegah siklus pada hubungan parent.
+                if (langkah > parent.length) {
+                    return false;
+                }
             }
+
+            jumlahAnggota[current]++;
+        }
+
+        // Periksa ukuran setiap kelompok.
+        for (int i = 0; i < parent.length; i++) {
 
             if (parent[i] == i) {
 
                 jumlahRoot++;
 
-                if (size[i] > parent.length) {
+                if (size[i] < 1
+                        || size[i] != jumlahAnggota[i]) {
                     return false;
                 }
             }
         }
 
         return jumlahRoot == jumlahKomponen;
+    }
+
+    /**
+     * Menghapus seluruh hubungan kelompok
+     * dan mengembalikan DSU ke kondisi awal.
+     */
+    public void reset() {
+
+        jumlahKomponen = parent.length;
+
+        for (int i = 0; i < parent.length; i++) {
+
+            parent[i] = i;
+            size[i] = 1;
+        }
+    }
+
+    /**
+     * Menampilkan informasi setiap elemen.
+     */
+    public void tampilkanDisjointSet() {
+
+        System.out.println(
+                "\n===== DISJOINT SET UNION ====="
+        );
+
+        for (int i = 0; i < parent.length; i++) {
+
+            System.out.println(
+                    "Elemen: " + i
+                            + " | Parent: " + parent[i]
+                            + " | Root: " + find(i)
+                            + " | Ukuran kelompok: " + getSize(i)
+            );
+        }
+
+        System.out.println(
+                "Jumlah elemen   : " + getJumlahElemen()
+        );
+
+        System.out.println(
+                "Jumlah komponen : " + getJumlahKomponen()
+        );
+
+        System.out.println(
+                "Invariant       : " + validateInvariant()
+        );
+
+        System.out.println(
+                "================================"
+        );
     }
 }

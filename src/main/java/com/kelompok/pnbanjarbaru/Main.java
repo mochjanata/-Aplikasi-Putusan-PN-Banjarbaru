@@ -14,8 +14,10 @@ import com.kelompok.pnbanjarbaru.graph.Kruskal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
@@ -461,13 +463,18 @@ public class Main {
                 status
         );
 
-        service.tambahPutusan(baru);
+        try {
+            service.tambahPutusan(baru);
 
-        System.out.println("\nData berhasil ditambahkan!");
-        System.out.println("Jumlah data: " + service.jumlahPutusan());
-        System.out.println("Invariant: " + service.validateInvariant());
+            System.out.println("\nData berhasil ditambahkan!");
+            System.out.println("Jumlah data: " + service.jumlahPutusan());
+            System.out.println("Invariant: " + service.validateInvariant());
 
-        catatAudit("MENAMBAH PUTUSAN: " + caseId);
+            catatAudit("MENAMBAH PUTUSAN: " + caseId);
+        } catch (RuntimeException e) {
+            System.out.println("Gagal menambahkan data: " + e.getMessage());
+            catatAudit("GAGAL MENAMBAH PUTUSAN: " + caseId);
+        }
     }
 
 
@@ -506,14 +513,19 @@ public class Main {
             return;
         }
 
-        Putusan terhapus = service.hapusPutusan(posisi);
+        try {
+            Putusan terhapus = service.hapusPutusan(posisi);
 
-        System.out.println("\nData berhasil dihapus!");
-        System.out.println("Case ID: " + terhapus.getCaseId());
-        System.out.println("Sisa data: " + service.jumlahPutusan());
-        System.out.println("Invariant: " + service.validateInvariant());
+            System.out.println("\nData berhasil dihapus!");
+            System.out.println("Case ID: " + terhapus.getCaseId());
+            System.out.println("Sisa data: " + service.jumlahPutusan());
+            System.out.println("Invariant: " + service.validateInvariant());
 
-        catatAudit("MENGHAPUS PUTUSAN: " + caseId);
+            catatAudit("MENGHAPUS PUTUSAN: " + caseId);
+        } catch (RuntimeException e) {
+            System.out.println("Gagal menghapus data: " + e.getMessage());
+            catatAudit("GAGAL MENGHAPUS PUTUSAN: " + caseId);
+        }
     }
 
 
@@ -995,50 +1007,36 @@ public class Main {
     // 9. EKSPOR DATA TXT / CSV
     // ==================================================
 
-    private static void eksporData(
-            PutusanService service) {
+    private static void eksporData(PutusanService service) {
 
         System.out.println("\n========== EKSPOR DATA ==========");
         System.out.println("1. Ekspor TXT");
         System.out.println("2. Ekspor CSV");
 
         int pilihan = bacaInt("Pilih format ekspor");
-
         if (pilihan != 1 && pilihan != 2) {
             System.out.println("Pilihan tidak tersedia.");
             return;
         }
 
-        String namaFile;
+        String namaFile = pilihan == 1
+                ? "laporan-putusan.txt"
+                : "laporan-putusan.csv";
 
-        if (pilihan == 1) {
-            namaFile = "laporan-putusan.txt";
-        } else {
-            namaFile = "laporan-putusan.csv";
-        }
+        Path lokasiFile = Path.of(namaFile);
 
-        try (BufferedWriter writer =
-                     new BufferedWriter(new FileWriter(namaFile))) {
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                lokasiFile, StandardCharsets.UTF_8)) {
 
             if (pilihan == 2) {
-
-                writer.write(
-                        "caseId,nomorPerkara,pengadilan,"
-                                + "tanggalPutusan,terdakwaKode,jenisNarkotika,"
-                                + "beratBarangBuktiGram,pasalDakwaan,pasalTerbukti,"
-                                + "tuntutanBulan,vonisBulan,dendaRupiah,"
-                                + "barangBukti,keadaanMemberatkan,"
-                                + "keadaanMeringankan,sourcePages,statusVerifikasi"
-                );
-
+                writer.write("caseId,nomorPerkara,pengadilan,tanggalPutusan,"
+                        + "terdakwaKode,jenisNarkotika,beratBarangBuktiGram,"
+                        + "pasalDakwaan,pasalTerbukti,tuntutanBulan,vonisBulan,"
+                        + "dendaRupiah,barangBukti,keadaanMemberatkan,"
+                        + "keadaanMeringankan,sourcePages,statusVerifikasi");
                 writer.newLine();
-
             } else {
-
-                writer.write(
-                        "LAPORAN DATA PUTUSAN PENGADILAN NEGERI BANJARBARU"
-                );
-
+                writer.write("LAPORAN DATA PUTUSAN PENGADILAN NEGERI BANJARBARU");
                 writer.newLine();
                 writer.write("Jumlah perkara: " + service.jumlahPutusan());
                 writer.newLine();
@@ -1046,135 +1044,107 @@ public class Main {
             }
 
             for (int i = 0; i < service.jumlahPutusan(); i++) {
-
                 Putusan p = service.ambilPutusan(i);
 
                 String[] kolom = {
-                        nilai(p.getCaseId()),
-                        nilai(p.getNomorPerkara()),
-                        nilai(p.getPengadilan()),
-                        nilai(p.getTanggalPutusan()),
-                        nilai(p.getTerdakwaKode()),
-                        nilai(p.getJenisNarkotika()),
+                        csvNilai(p.getCaseId()),
+                        csvNilai(p.getNomorPerkara()),
+                        csvNilai(p.getPengadilan()),
+                        csvNilai(p.getTanggalPutusan()),
+                        csvNilai(p.getTerdakwaKode()),
+                        csvNilai(p.getJenisNarkotika()),
                         String.valueOf(p.getBeratBarangBuktiGram()),
-                        nilai(p.getPasalDakwaan()),
-                        nilai(p.getPasalTerbukti()),
-
-                        // Simpan semua nilai tuntutan dan vonis
+                        csvNilai(p.getPasalDakwaan()),
+                        csvNilai(p.getPasalTerbukti()),
                         arrayKeTeks(p.getTuntutanBulanPerTerdakwa()),
                         arrayKeTeks(p.getVonisBulanPerTerdakwa()),
-
                         String.valueOf(p.getDendaRupiah()),
-                        nilai(p.getBarangBukti()),
-                        nilai(p.getKeadaanMemberatkan()),
-                        nilai(p.getKeadaanMeringankan()),
-                        nilai(p.getSourcePages()),
-                        nilai(p.getStatusVerifikasi())
+                        csvNilai(p.getBarangBukti()),
+                        csvNilai(p.getKeadaanMemberatkan()),
+                        csvNilai(p.getKeadaanMeringankan()),
+                        csvNilai(p.getSourcePages()),
+                        csvNilai(p.getStatusVerifikasi())
                 };
 
                 if (pilihan == 2) {
-
                     for (int j = 0; j < kolom.length; j++) {
-
-                        if (j > 0) {
-                            writer.write(",");
-                        }
-
+                        if (j > 0) writer.write(",");
                         writer.write(escapeCSV(kolom[j]));
                     }
-
                 } else {
-
-                    writer.write("Case ID: " + p.getCaseId());
+                    writer.write("Case ID: " + nilai(p.getCaseId()));
                     writer.newLine();
-
-                    writer.write(
-                            "Nomor Perkara: " + p.getNomorPerkara()
-                    );
-
+                    writer.write("Nomor Perkara: " + nilai(p.getNomorPerkara()));
                     writer.newLine();
-
-                    writer.write(
-                            "Jenis Narkotika: " + p.getJenisNarkotika()
-                    );
-
+                    writer.write("Pengadilan: " + nilai(p.getPengadilan()));
                     writer.newLine();
-
-                    writer.write(
-                            "Berat Barang Bukti: "
-                                    + p.getBeratBarangBuktiGram()
-                                    + " gram"
-                    );
-
+                    writer.write("Tanggal Putusan: " + nilai(p.getTanggalPutusan()));
                     writer.newLine();
-
-                    writer.write(
-                            "Tuntutan: "
-                                    + arrayKeTeks(
-                                    p.getTuntutanBulanPerTerdakwa()
-                            )
-                    );
-
+                    writer.write("Kode Terdakwa: " + nilai(p.getTerdakwaKode()));
                     writer.newLine();
-
-                    writer.write(
-                            "Vonis: "
-                                    + arrayKeTeks(
-                                    p.getVonisBulanPerTerdakwa()
-                            )
-                    );
-
+                    writer.write("Jenis Narkotika: " + nilai(p.getJenisNarkotika()));
                     writer.newLine();
-
-                    writer.write(
-                            "Denda: Rp" + p.getDendaRupiah()
-                    );
-
+                    writer.write("Berat Barang Bukti: " + p.getBeratBarangBuktiGram() + " gram");
                     writer.newLine();
-
-                    writer.write(
-                            "----------------------------------------------"
-                    );
+                    writer.write("Pasal Dakwaan: " + nilai(p.getPasalDakwaan()));
+                    writer.newLine();
+                    writer.write("Pasal Terbukti: " + nilai(p.getPasalTerbukti()));
+                    writer.newLine();
+                    writer.write("Tuntutan (bulan): " + arrayKeTeks(p.getTuntutanBulanPerTerdakwa()));
+                    writer.newLine();
+                    writer.write("Vonis (bulan): " + arrayKeTeks(p.getVonisBulanPerTerdakwa()));
+                    writer.newLine();
+                    writer.write("Denda: Rp" + p.getDendaRupiah());
+                    writer.newLine();
+                    writer.write("Barang Bukti: " + nilai(p.getBarangBukti()));
+                    writer.newLine();
+                    writer.write("Keadaan Memberatkan: " + nilai(p.getKeadaanMemberatkan()));
+                    writer.newLine();
+                    writer.write("Keadaan Meringankan: " + nilai(p.getKeadaanMeringankan()));
+                    writer.newLine();
+                    writer.write("Sumber Halaman: " + nilai(p.getSourcePages()));
+                    writer.newLine();
+                    writer.write("Status Verifikasi: " + nilai(p.getStatusVerifikasi()));
+                    writer.newLine();
+                    writer.write("----------------------------------------------");
                 }
-
                 writer.newLine();
             }
 
             System.out.println("\nEkspor berhasil!");
-            System.out.println("Nama file: " + namaFile);
-
+            System.out.println("Nama file: " + lokasiFile.toAbsolutePath());
             catatAudit("EKSPOR DATA: " + namaFile);
 
-        } catch (IOException e) {
-
-            System.out.println(
-                    "Ekspor gagal: " + e.getMessage()
-            );
+        } catch (IOException | RuntimeException e) {
+            System.out.println("Ekspor gagal: " + e.getMessage());
+            catatAudit("GAGAL EKSPOR DATA: " + namaFile);
         }
     }
 
+    // Nilai null diekspor sebagai kolom kosong agar dapat dibaca kembali.
+    private static String csvNilai(Object data) {
+        return data == null ? "" : data.toString();
+    }
 
-    // Mengubah array angka menjadi teks
+    // Format angka multi-terdakwa sesuai parser CsvLoader: 72;66.
     private static String arrayKeTeks(int[] data) {
-
         if (data == null || data.length == 0) {
-            return "Belum tersedia";
+            return "Tidak disebutkan";
         }
 
-        return Arrays.toString(data);
+        StringBuilder hasil = new StringBuilder();
+        for (int i = 0; i < data.length; i++) {
+            if (i > 0) hasil.append(';');
+            hasil.append(data[i]);
+        }
+        return hasil.toString();
     }
 
-
-    // Mengamankan nilai CSV
+    // Mengamankan nilai CSV sesuai aturan RFC-style quoting.
     private static String escapeCSV(String teks) {
-
-        if (teks == null) {
-            teks = "";
-        }
-
+        if (teks == null) teks = "";
         return "\"" + teks.replace("\"", "\"\"") + "\"";
     }
-
 
     // ==================================================
     // METHOD BANTU INPUT

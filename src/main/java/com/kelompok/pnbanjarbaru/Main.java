@@ -1,10 +1,15 @@
-
 package com.kelompok.pnbanjarbaru;
 
 import com.kelompok.pnbanjarbaru.model.Putusan;
 import com.kelompok.pnbanjarbaru.service.CsvLoader;
 import com.kelompok.pnbanjarbaru.service.PutusanService;
 import com.kelompok.pnbanjarbaru.structure.Stack;
+import com.kelompok.pnbanjarbaru.graph.Graph;
+import com.kelompok.pnbanjarbaru.graph.GraphBuilder;
+import com.kelompok.pnbanjarbaru.graph.Vertex;
+import com.kelompok.pnbanjarbaru.graph.BFS;
+import com.kelompok.pnbanjarbaru.graph.DFS;
+import com.kelompok.pnbanjarbaru.graph.Kruskal;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -12,6 +17,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -104,6 +110,10 @@ public class Main {
                     eksporData(service);
                     break;
 
+                case 10:
+                    menuGraph(service);
+                    break;
+
                 case 0:
                     System.out.println("\nTerima kasih!");
                     System.out.println("Program telah ditutup.");
@@ -138,9 +148,225 @@ public class Main {
         System.out.println("7. Urutkan putusan berdasarkan vonis");
         System.out.println("8. Lihat audit aktivitas");
         System.out.println("9. Ekspor hasil pencarian/laporan");
+        System.out.println("10. Menu Graph (BFS, DFS, dan Kruskal)");
         System.out.println("0. Keluar");
 
         System.out.println("==============================================");
+    }
+
+
+    // ==================================================
+    // 10. MENU GRAPH
+    // ==================================================
+
+    private static void menuGraph(PutusanService service) {
+
+        int pilihan;
+
+        do {
+            System.out.println("\n==============================================");
+            System.out.println("                  MENU GRAPH");
+            System.out.println("==============================================");
+            System.out.println("1. Tampilkan informasi Graph");
+            System.out.println("2. Tampilkan hubungan antarvertex");
+            System.out.println("3. Jalankan BFS");
+            System.out.println("4. Jalankan DFS");
+            System.out.println("5. Jalankan Kruskal (MST/MSF)");
+            System.out.println("0. Kembali ke Menu Utama");
+            System.out.println("==============================================");
+
+            pilihan = bacaInt("Masukkan pilihan");
+
+            switch (pilihan) {
+                case 1:
+                    tampilkanInformasiGraph(service);
+                    break;
+                case 2:
+                    tampilkanHubunganGraph(service);
+                    break;
+                case 3:
+                    jalankanBFS(service);
+                    break;
+                case 4:
+                    jalankanDFS(service);
+                    break;
+                case 5:
+                    jalankanKruskal(service);
+                    break;
+                case 0:
+                    System.out.println("Kembali ke Menu Utama.");
+                    break;
+                default:
+                    System.out.println("Pilihan tidak tersedia!");
+            }
+        } while (pilihan != 0);
+    }
+
+    // Membangun Graph terbaru dari isi PutusanService.
+    private static Graph buatGraph(PutusanService service) {
+        return new GraphBuilder().bangunGraph(service);
+    }
+
+    // ==================================================
+    // 10.1 INFORMASI GRAPH
+    // ==================================================
+
+    private static void tampilkanInformasiGraph(PutusanService service) {
+        System.out.println("\n========== INFORMASI GRAPH ==========");
+
+        try {
+            Graph graph = buatGraph(service);
+
+            System.out.println("Jumlah data putusan : " + service.jumlahPutusan());
+            System.out.println("Jumlah vertex       : " + graph.jumlahVertex());
+            System.out.println("Jumlah edge         : " + graph.jumlahEdge());
+            System.out.println("Invariant Graph     : " + graph.validateInvariant());
+
+            System.out.println("\nDAFTAR VERTEX");
+            for (Vertex vertex : graph.getVertices()) {
+                System.out.println(vertex.getId() + " | "
+                        + nilai(vertex.getData().getNomorPerkara()));
+            }
+
+            catatAudit("MELIHAT INFORMASI GRAPH");
+        } catch (Exception e) {
+            System.out.println("Gagal membangun Graph: " + e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 10.2 HUBUNGAN ANTARVERTEX
+    // ==================================================
+
+    private static void tampilkanHubunganGraph(PutusanService service) {
+        System.out.println("\n========== HUBUNGAN ANTARVERTEX ==========");
+
+        try {
+            Graph graph = buatGraph(service);
+            System.out.println("Jumlah vertex: " + graph.jumlahVertex());
+            System.out.println("Jumlah edge  : " + graph.jumlahEdge());
+
+            if (graph.jumlahEdge() == 0) {
+                System.out.println("Belum ada hubungan antarvertex.");
+                return;
+            }
+
+            // Cetak setiap edge satu kali saja.
+            for (Vertex vertex : graph.getVertices()) {
+                List<Vertex> tetangga = graph.getNeighbors(vertex.getId());
+                for (Vertex tujuan : tetangga) {
+                    if (vertex.getId().compareToIgnoreCase(tujuan.getId()) < 0) {
+                        System.out.println(vertex.getId() + " -- " + tujuan.getId()
+                                + " | Bobot: "
+                                + graph.getWeight(vertex.getId(), tujuan.getId()));
+                    }
+                }
+            }
+
+            catatAudit("MELIHAT HUBUNGAN ANTARVERTEX");
+        } catch (Exception e) {
+            System.out.println("Gagal menampilkan hubungan Graph: " + e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 10.3 BREADTH FIRST SEARCH
+    // ==================================================
+
+    private static void jalankanBFS(PutusanService service) {
+        System.out.println("\n========== BREADTH FIRST SEARCH ==========");
+
+        try {
+            Graph graph = buatGraph(service);
+            if (graph.jumlahVertex() == 0) {
+                System.out.println("Graph masih kosong.");
+                return;
+            }
+
+            String startId = bacaTeks("Masukkan Case ID vertex awal", true);
+            if (graph.searchVertex(startId) == null) {
+                System.out.println("Vertex awal tidak ditemukan.");
+                return;
+            }
+
+            List<Vertex> hasil = new BFS().traversal(graph, startId);
+            System.out.println("\nURUTAN KUNJUNGAN BFS");
+            for (int i = 0; i < hasil.size(); i++) {
+                System.out.println((i + 1) + ". " + hasil.get(i).getId());
+            }
+            System.out.println("Jumlah vertex dikunjungi: " + hasil.size());
+            System.out.println("Vertex tidak terjangkau : "
+                    + (graph.jumlahVertex() - hasil.size()));
+
+            catatAudit("MENJALANKAN BFS DARI " + startId);
+        } catch (Exception e) {
+            System.out.println("BFS gagal dijalankan: " + e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 10.4 DEPTH FIRST SEARCH
+    // ==================================================
+
+    private static void jalankanDFS(PutusanService service) {
+        System.out.println("\n========== DEPTH FIRST SEARCH ==========");
+
+        try {
+            Graph graph = buatGraph(service);
+            if (graph.jumlahVertex() == 0) {
+                System.out.println("Graph masih kosong.");
+                return;
+            }
+
+            String startId = bacaTeks("Masukkan Case ID vertex awal", true);
+            if (graph.searchVertex(startId) == null) {
+                System.out.println("Vertex awal tidak ditemukan.");
+                return;
+            }
+
+            List<Vertex> hasil = new DFS().traversal(graph, startId);
+            System.out.println("\nURUTAN KUNJUNGAN DFS");
+            for (int i = 0; i < hasil.size(); i++) {
+                System.out.println((i + 1) + ". " + hasil.get(i).getId());
+            }
+            System.out.println("Jumlah vertex dikunjungi: " + hasil.size());
+            System.out.println("Vertex tidak terjangkau : "
+                    + (graph.jumlahVertex() - hasil.size()));
+
+            catatAudit("MENJALANKAN DFS DARI " + startId);
+        } catch (Exception e) {
+            System.out.println("DFS gagal dijalankan: " + e.getMessage());
+        }
+    }
+
+    // ==================================================
+    // 10.5 KRUSKAL MST / MINIMUM SPANNING FOREST
+    // ==================================================
+
+    private static void jalankanKruskal(PutusanService service) {
+        System.out.println("\n========== KRUSKAL MST / MSF ==========");
+
+        try {
+            Graph graph = buatGraph(service);
+            Kruskal kruskal = new Kruskal();
+            Kruskal.Result hasil = kruskal.cariMST(graph);
+
+            kruskal.tampilkanHasil(graph);
+
+            System.out.println("\nVALIDASI HASIL");
+            System.out.println("Jumlah vertex      : " + graph.jumlahVertex());
+            System.out.println("Jumlah komponen    : " + hasil.getJumlahKomponen());
+            System.out.println("Edge terpilih      : " + hasil.getJumlahEdgeTerpilih());
+            System.out.println("Target n - k       : "
+                    + (graph.jumlahVertex() - hasil.getJumlahKomponen()));
+            System.out.println("Jumlah edge sesuai : "
+                    + (hasil.getJumlahEdgeTerpilih()
+                    == graph.jumlahVertex() - hasil.getJumlahKomponen()));
+
+            catatAudit("MENJALANKAN KRUSKAL");
+        } catch (Exception e) {
+            System.out.println("Kruskal gagal dijalankan: " + e.getMessage());
+        }
     }
 
 

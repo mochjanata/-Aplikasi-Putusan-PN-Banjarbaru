@@ -7,7 +7,9 @@
 **Repository GitHub:**  
 https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru
 
-Dokumen ini berisi catatan kontribusi setiap anggota kelompok selama proses pengembangan Aplikasi Putusan PN Banjarbaru. Kontribusi meliputi pengembangan aplikasi Java, implementasi struktur data, pengelolaan dataset, dokumentasi, pengujian, serta kolaborasi menggunakan Git dan GitHub.
+Dokumen ini mencatat kontribusi setiap anggota kelompok selama pengembangan Aplikasi Putusan PN Banjarbaru, mulai dari UTS hingga UAS.
+
+Kontribusi mencakup pengembangan aplikasi Java, implementasi struktur data, pengelolaan dataset, algoritma Graph, pengujian, dokumentasi, serta kolaborasi menggunakan Git dan GitHub.
 
 ---
 
@@ -24,7 +26,7 @@ Dokumen ini berisi catatan kontribusi setiap anggota kelompok selama proses peng
 
 ### 3.1 MOCH. JANATA DJAVA NUR SAPUTRA
 
-**Peran dan kontribusi:**
+**Peran dan kontribusi UTS:**
 
 - Membuat repository awal proyek Aplikasi Putusan PN Banjarbaru.
 - Mengembangkan dan memperbaiki fitur utama aplikasi Java.
@@ -38,16 +40,38 @@ Dokumen ini berisi catatan kontribusi setiap anggota kelompok selama proses peng
 - Menambahkan dokumentasi Architecture Decision Records (ADR).
 - Mengelola branch, commit, push, dan Pull Request.
 
-**Issues:**
+**Peran dan kontribusi UAS:**
+
+- Mengembangkan implementasi Binary Tree.
+- Mengembangkan Binary Search Tree (BST).
+- Mengembangkan AVL Tree.
+- Mengintegrasikan struktur data Tree dengan PutusanService.
+- Mengimplementasikan Graph berbobot tidak berarah menggunakan Adjacency List.
+- Mengembangkan class Vertex dan Edge.
+- Mengimplementasikan GraphBuilder untuk membentuk hubungan antarputusan.
+- Mengimplementasikan Breadth-First Search (BFS).
+- Mengimplementasikan Depth-First Search (DFS).
+- Mengimplementasikan Disjoint Set.
+- Mengimplementasikan algoritma Kruskal untuk Minimum Spanning Tree dan Minimum Spanning Forest.
+- Mengintegrasikan Graph dengan dataset 50 putusan asli.
+- Mengembangkan pengujian integrasi Graph.
+- Menguji perubahan data melalui operasi tambah, hapus, dan pembaruan data.
+- Melakukan eksperimen performa Graph pada 10, 25, dan 50 data.
+- Menyusun dokumentasi teknis algoritma Graph.
+- Menyusun dokumentasi arsitektur Graph.
+- Menyusun dokumentasi eksperimen performa.
+- Menambahkan dokumentasi keputusan arsitektur Graph.
+
+**Issues UTS:**
 
 - [Issue #4 – Implementasi Generic Singly Linked List dan Stack](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/issues/4)
 - [Issue #5 – Implementasi Import dan Validasi Dataset CSV](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/issues/5)
 
-**Pull Request:**
+**Pull Request UTS:**
 
 - [PR #3 – Memperbarui data laporan putusan](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/pull/3)
 
-**Commit utama:**
+**Commit utama UTS:**
 
 - [a4367a9 – Initial commit: Aplikasi Putusan PN Banjarbaru](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/commit/a4367a9)
 - [212dfeb – Memindahkan unit test ke direktori test](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/commit/212dfeb)
@@ -70,7 +94,7 @@ Belum terdapat aktivitas review yang terkonfirmasi dari riwayat GitHub yang dipe
 - Mengelola perubahan melalui branch dan Pull Request.
 - Membantu melengkapi dokumentasi repository.
 
-**Issue:**
+**Issues:**
 
 - [Issue #6 – Penyusunan Dokumentasi Proyek dan Dataset](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/issues/6)
 
@@ -92,13 +116,15 @@ Belum terdapat aktivitas review yang terkonfirmasi dari riwayat GitHub yang dipe
 
 ## 4. Riwayat Pull Request
 
-Berikut daftar Pull Request yang telah dibuat dan digabungkan ke branch `main`.
+Berikut Pull Request UTS yang telah dibuat dan digabungkan ke branch `main`.
 
 | No. | Pull Request | Kontributor | Status |
 |---|---|---|---|
 | 1 | [PR #1 – Dokumentasi proyek](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/pull/1) | M. Rasyiduta Prasetya | Merged |
 | 2 | [PR #2 – Dokumentasi struktur dataset](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/pull/2) | M. Rasyiduta Prasetya | Merged |
 | 3 | [PR #3 – Memperbarui data laporan putusan](https://github.com/mochjanata/-Aplikasi-Putusan-PN-Banjarbaru/pull/3) | Moch. Janata Djava Nur Saputra | Merged |
+
+Pull Request UAS akan ditambahkan setelah proses pengajuan dan merge benar-benar dilakukan.
 
 ---
 
@@ -114,11 +140,13 @@ Issue digunakan untuk mencatat pekerjaan dan tanggung jawab setiap anggota kelom
 
 **Catatan:** Issue tersebut dibuat sebagai dokumentasi retrospektif atas pekerjaan yang telah diselesaikan.
 
+Issue tambahan untuk pekerjaan UAS dapat dicatat setelah dibuat pada GitHub.
+
 ---
 
 ## 6. Riwayat Branch
 
-Branch yang digunakan selama proses kolaborasi:
+Branch yang digunakan selama pengembangan proyek:
 
 | No. | Nama Branch | Keterangan |
 |---|---|---|
@@ -126,12 +154,75 @@ Branch yang digunakan selama proses kolaborasi:
 | 2 | `dokumentasi-rasyid` | Pengerjaan dokumentasi proyek |
 | 3 | `dokumentasi-dataset` | Pengerjaan dokumentasi dataset |
 | 4 | `fitur-validasi-csv` | Pengembangan dan validasi CSV |
+| 5 | `uas` | Pengembangan lanjutan proyek untuk UAS |
 
-Perubahan dari branch pengembangan diajukan melalui Pull Request dan digabungkan ke branch `main`.
+Perubahan dari branch pengembangan diajukan melalui Pull Request dan digabungkan ke branch utama sesuai proses kolaborasi repository.
 
 ---
 
-## 7. Kolaborasi dan Pengelolaan Repository
+## 7. Pengujian dan Validasi
+
+Pengujian dilakukan untuk memastikan struktur data dan algoritma berjalan sesuai kebutuhan aplikasi.
+
+### Pengujian Graph
+
+Komponen yang telah diuji:
+
+- Graph.
+- BFS.
+- DFS.
+- Disjoint Set.
+- Kruskal.
+- GraphBuilder.
+- GraphIntegration.
+- GraphMutationIntegration.
+
+Berdasarkan hasil pengujian yang telah dijalankan, seluruh test pada komponen tersebut berhasil.
+
+### Integrasi Dataset
+
+Hasil pengujian menggunakan dataset asli:
+
+| Informasi | Hasil |
+|---|---:|
+| Data putusan | 50 |
+| Vertex Graph | 50 |
+| Edge Graph | 154 |
+| Edge terpilih Kruskal | 33 |
+| Edge ditolak | 121 |
+| Komponen terhubung | 17 |
+| Total bobot MSF | 209 |
+| Invariant Graph | true |
+
+### Eksperimen Performa
+
+Pengujian performa dilakukan menggunakan 10, 25, dan 50 data putusan.
+
+Hasil lengkap pengujian tersedia di:
+
+`docs/experiments/graph-performance.md`
+
+---
+
+## 8. Dokumentasi Proyek
+
+Dokumentasi yang dikembangkan dalam repository meliputi:
+
+| File | Keterangan |
+|---|---|
+| `README.md` | Informasi umum dan cara menjalankan aplikasi |
+| `CONTRIBUTIONS.md` | Catatan kontribusi anggota kelompok |
+| `AI_USAGE.md` | Dokumentasi penggunaan AI |
+| `docs/dataset.md` | Dokumentasi dataset |
+| `docs/data-provenance.csv` | Asal data putusan |
+| `docs/adr/` | Architecture Decision Records |
+| `docs/method/graph-algorithms.md` | Dokumentasi algoritma Graph |
+| `docs/method/graph-architecture.md` | Dokumentasi arsitektur Graph |
+| `docs/experiments/graph-performance.md` | Hasil eksperimen performa |
+
+---
+
+## 9. Kolaborasi dan Pengelolaan Repository
 
 Pengembangan proyek dilakukan secara kolaboratif menggunakan Git dan GitHub.
 
@@ -142,13 +233,14 @@ Proses kolaborasi meliputi:
 3. Membuat branch sesuai pembagian pekerjaan.
 4. Melakukan perubahan dan commit pada branch masing-masing.
 5. Mengajukan Pull Request untuk menggabungkan perubahan.
-6. Melakukan merge Pull Request ke branch `main`.
-7. Menyinkronkan repository lokal dengan repository GitHub.
+6. Melakukan review terhadap perubahan yang diajukan.
+7. Melakukan merge Pull Request ke branch utama.
+8. Menyinkronkan repository lokal dengan repository GitHub.
 
 ---
 
-## 8. Pernyataan Kontribusi
+## 10. Pernyataan Kontribusi
 
 Setiap anggota kelompok bertanggung jawab terhadap pekerjaan yang dilakukan sesuai dengan pembagian tugas masing-masing.
 
-Dokumen ini disusun sebagai bentuk transparansi pembagian pekerjaan dan riwayat kontribusi anggota kelompok melalui Issue, Pull Request, commit, dan kolaborasi GitHub selama pengembangan Aplikasi Putusan PN Banjarbaru.
+Dokumen ini disusun sebagai bentuk transparansi pembagian pekerjaan dan riwayat kontribusi anggota melalui Issue, Pull Request, commit, pengujian, dokumentasi, serta kolaborasi GitHub selama pengembangan Aplikasi Putusan PN Banjarbaru.

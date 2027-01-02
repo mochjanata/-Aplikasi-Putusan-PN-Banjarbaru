@@ -5,18 +5,7 @@ import com.kelompok.pnbanjarbaru.model.Putusan;
 
 import com.kelompok.pnbanjarbaru.structure.SinglyLinkedList;
 
-import com.kelompok.pnbanjarbaru.tree.BinaryTree;
-import com.kelompok.pnbanjarbaru.tree.BinarySearchTree;
-import com.kelompok.pnbanjarbaru.tree.AVLTree;
-
-import com.kelompok.pnbanjarbaru.graph.Graph;
-import com.kelompok.pnbanjarbaru.graph.GraphBuilder;
-import com.kelompok.pnbanjarbaru.graph.BFS;
-import com.kelompok.pnbanjarbaru.graph.DFS;
-import com.kelompok.pnbanjarbaru.graph.Kruskal;
-
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 

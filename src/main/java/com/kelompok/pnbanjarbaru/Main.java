@@ -4,12 +4,6 @@ import com.kelompok.pnbanjarbaru.model.Putusan;
 import com.kelompok.pnbanjarbaru.service.CsvLoader;
 import com.kelompok.pnbanjarbaru.service.PutusanService;
 import com.kelompok.pnbanjarbaru.structure.Stack;
-import com.kelompok.pnbanjarbaru.graph.Graph;
-import com.kelompok.pnbanjarbaru.graph.GraphBuilder;
-import com.kelompok.pnbanjarbaru.graph.Vertex;
-import com.kelompok.pnbanjarbaru.graph.BFS;
-import com.kelompok.pnbanjarbaru.graph.DFS;
-import com.kelompok.pnbanjarbaru.graph.Kruskal;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -18,7 +12,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 

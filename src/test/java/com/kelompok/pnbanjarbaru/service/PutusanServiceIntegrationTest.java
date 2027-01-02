@@ -2,10 +2,6 @@
 package com.kelompok.pnbanjarbaru.service;
 
 import com.kelompok.pnbanjarbaru.model.Putusan;
-import com.kelompok.pnbanjarbaru.graph.Graph;
-import com.kelompok.pnbanjarbaru.graph.BFS;
-import com.kelompok.pnbanjarbaru.graph.DFS;
-import com.kelompok.pnbanjarbaru.graph.Kruskal;
 
 import org.junit.jupiter.api.Test;
 
